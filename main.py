@@ -8,7 +8,7 @@ from tkinter import colorchooser, simpledialog, ttk
 from algo1 import Algorithm as Algorithm1
 from algo2 import Algorithm as Algorithm2
 from algo3 import Algorithm as Algorithm3
-from cutom_algo1 import Algorithm as Algorithm4
+from custom_algo1 import Algorithm as Algorithm4
 
 import custom_algo1  
 
