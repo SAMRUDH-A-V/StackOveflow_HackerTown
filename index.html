@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -123,7 +124,8 @@
       margin: 0 3px;
     }
 
-    button, select {
+    button,
+    select {
       font-size: 12px;
       font-weight: 500;
       border-radius: 6px;
@@ -136,7 +138,8 @@
       transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, transform 0.1s ease;
     }
 
-    button:hover, select:hover {
+    button:hover,
+    select:hover {
       border-color: rgba(56, 189, 248, 0.6);
       background: var(--surface-hover);
     }
@@ -145,7 +148,8 @@
       transform: translateY(1px);
     }
 
-    select:focus-visible, button:focus-visible {
+    select:focus-visible,
+    button:focus-visible {
       border-color: var(--cyan);
       box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
     }
@@ -156,6 +160,7 @@
       font-weight: 600;
       box-shadow: 0 1px 8px rgba(37, 99, 235, 0.25);
     }
+
     .btn-blue:hover {
       background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
       border-color: #60a5fa;
@@ -166,6 +171,7 @@
       border-color: #334155;
       font-weight: 600;
     }
+
     .btn-gray:hover {
       background: #273549;
       border-color: #475569;
@@ -177,6 +183,7 @@
       font-weight: 600;
       box-shadow: 0 1px 8px rgba(21, 128, 61, 0.25);
     }
+
     .btn-green:hover {
       background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
       border-color: #4ade80;
@@ -187,6 +194,7 @@
       border-color: #f97316;
       font-weight: 600;
     }
+
     .btn-orange:hover {
       background: linear-gradient(180deg, #f97316 0%, #ea580c 100%);
       border-color: #fb923c;
@@ -197,6 +205,7 @@
       border-color: #ef4444;
       font-weight: 600;
     }
+
     .btn-red:hover {
       background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
       border-color: #f87171;
@@ -279,9 +288,24 @@
       letter-spacing: 0.04em;
       text-transform: uppercase;
     }
-    .crit-high { background: rgba(239, 68, 68, 0.22); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.5); }
-    .crit-med  { background: rgba(249, 115, 22, 0.22); color: #fdba74; border: 1px solid rgba(249, 115, 22, 0.5); }
-    .crit-low  { background: rgba(34, 197, 94, 0.20); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.5); }
+
+    .crit-high {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.5);
+    }
+
+    .crit-med {
+      background: rgba(249, 115, 22, 0.22);
+      color: #fdba74;
+      border: 1px solid rgba(249, 115, 22, 0.5);
+    }
+
+    .crit-low {
+      background: rgba(34, 197, 94, 0.20);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.5);
+    }
 
     .bldg-tag.link-source {
       border-color: #38bdf8;
@@ -417,8 +441,15 @@
     }
 
     @keyframes tagPulseRed {
-      0%, 100% { box-shadow: 0 0 8px rgba(239, 68, 68, 0.4); }
-      50% { box-shadow: 0 0 18px rgba(239, 68, 68, 0.85); }
+
+      0%,
+      100% {
+        box-shadow: 0 0 8px rgba(239, 68, 68, 0.4);
+      }
+
+      50% {
+        box-shadow: 0 0 18px rgba(239, 68, 68, 0.85);
+      }
     }
 
     /* HUD Legend Overlay */
@@ -468,9 +499,11 @@
     #comp-panel::-webkit-scrollbar {
       width: 6px;
     }
+
     #comp-panel::-webkit-scrollbar-track {
       background: transparent;
     }
+
     #comp-panel::-webkit-scrollbar-thumb {
       background: rgba(148, 163, 184, 0.2);
       border-radius: 3px;
@@ -593,6 +626,7 @@
     }
   </style>
 </head>
+
 <body>
   <!-- Row 1: Exact Action Buttons -->
   <div class="top-actions">
@@ -617,6 +651,7 @@
       <option value="HLR">Algo 2 - HLR</option>
       <option value="PAGD">Algo 3 - PAGD</option>
       <option value="ACMRH">Algo 4 - ACMRH</option>
+      <option value="DAPR">Algo 5 - DAPR (custom_algo2)</option>
     </select>
 
     <label for="sel-from">From</label>
@@ -657,7 +692,8 @@
       <div id="labels-layer"></div>
       <div class="scene-legend" id="scene-legend">
         <span class="legend-item"><span class="legend-swatch" style="background:#ec4899;"></span>Core</span>
-        <span class="legend-item"><span class="legend-swatch" style="background:#3b82f6;"></span>Hospital / Clinic</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#3b82f6;"></span>Hospital /
+          Clinic</span>
         <span class="legend-item"><span class="legend-swatch" style="background:#f59e0b;"></span>School / Campus</span>
         <span class="legend-item"><span class="legend-swatch" style="background:#10b981;"></span>Relay / Hub</span>
         <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8;"></span>Active Route</span>
@@ -714,6 +750,14 @@
 
         <div class="section-title">Better in what terms</div>
         <ul class="terms-list" id="terms-list"></ul>
+
+        <div class="section-title">DAPR Self-Healing &amp; Hysteresis</div>
+        <div class="mono-block" id="dapr-metrics-block">Status: idle · α 0.50 / β 0.30 / γ 0.20<br>Reroutes: 0 · New Links: 0 · Recoveries: 0</div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
+          <button class="btn-gray" id="btn-dapr-fluctuate" style="padding:4px 7px;font-size:10.5px;">Fluctuate Latency</button>
+          <button class="btn-green" id="btn-dapr-node9-heal" style="padding:4px 7px;font-size:10.5px;">Node 9 Self-Heal</button>
+          <button class="btn-red" id="btn-dapr-node9-oor" style="padding:4px 7px;font-size:10.5px;">Node 9 Out-of-Range</button>
+        </div>
       </div>
     </aside>
   </div>
@@ -733,50 +777,50 @@
 
     // --- Initial City Nodes & Edges ---
     const BASE_NODES = [
-      { id: 'Core',     label: 'Core',     zone: 'core',     x: 0,   z: -12, h: 8.5, crit: 1.0, bat: 1.0 },
-      { id: 'Node 1',   label: 'Hospital', zone: 'critical', x: -13, z: -2,  h: 7.0, crit: 1.0, bat: 0.92 },
-      { id: 'Node 2',   label: 'School',   zone: 'school',   x: 13,  z: -2,  h: 6.5, crit: 0.75, bat: 0.85 },
-      { id: 'Node 3',   label: 'Relay 3',  zone: 'relay',    x: 0,   z: 7,   h: 7.5, crit: 0.65, bat: 0.55 }
+      { id: 'Core', label: 'Core', zone: 'core', x: 0, z: -12, h: 8.5, crit: 1.0, bat: 1.0 },
+      { id: 'Node 1', label: 'Hospital', zone: 'critical', x: -13, z: -2, h: 7.0, crit: 1.0, bat: 0.92 },
+      { id: 'Node 2', label: 'School', zone: 'school', x: 13, z: -2, h: 6.5, crit: 0.75, bat: 0.85 },
+      { id: 'Node 3', label: 'Relay 3', zone: 'relay', x: 0, z: 7, h: 7.5, crit: 0.65, bat: 0.55 }
     ];
 
     const BASE_EDGES = [
-      { from: 'Core',   to: 'Node 1', weight: 5.0, dist: 12, lat: 10 },
-      { from: 'Core',   to: 'Node 2', weight: 7.5, dist: 8,  lat: 7 },
-      { from: 'Core',   to: 'Node 3', weight: 3.0, dist: 28, lat: 16 },
+      { from: 'Core', to: 'Node 1', weight: 5.0, dist: 12, lat: 10 },
+      { from: 'Core', to: 'Node 2', weight: 7.5, dist: 8, lat: 7 },
+      { from: 'Core', to: 'Node 3', weight: 3.0, dist: 28, lat: 16 },
       { from: 'Node 1', to: 'Node 3', weight: 2.0, dist: 14, lat: 4 },
       { from: 'Node 2', to: 'Node 3', weight: 2.5, dist: 15, lat: 6 }
     ];
 
     const CRIT_SCENARIO_NODES = [
-      { id: 'Core',     label: 'Core',     zone: 'core',     x: 0,   z: -16, h: 9.2, crit: 1.0,  bat: 1.0  },
-      { id: 'Node 1',   label: 'Hospital', zone: 'critical', x: -15, z: -6,  h: 7.8, crit: 1.0,  bat: 0.94 },
-      { id: 'Node 2',   label: 'Clinic',   zone: 'critical', x: -16, z: 12,  h: 6.4, crit: 0.92, bat: 0.88 },
-      { id: 'Node 3',   label: 'School',   zone: 'school',   x: 15,  z: -6,  h: 6.9, crit: 0.72, bat: 0.85 },
-      { id: 'Node 4',   label: 'Campus',   zone: 'school',   x: 16,  z: 12,  h: 6.6, crit: 0.64, bat: 0.80 },
-      { id: 'Node 5',   label: 'Relay 5',  zone: 'relay',    x: -6,  z: 3,   h: 7.4, crit: 0.62, bat: 0.78 },
-      { id: 'Node 6',   label: 'Relay 6',  zone: 'relay',    x: 6,   z: 3,   h: 7.0, crit: 0.42, bat: 0.36 },
-      { id: 'Node 7',   label: 'Hub 7',    zone: 'relay',    x: 0,   z: 15,  h: 6.5, crit: 0.38, bat: 0.86 },
-      { id: 'Node 8',   label: 'Relay 8',  zone: 'relay',    x: -1,  z: -5,  h: 6.8, crit: 0.46, bat: 0.72 }
+      { id: 'Core', label: 'Core', zone: 'core', x: 0, z: -16, h: 9.2, crit: 1.0, bat: 1.0 },
+      { id: 'Node 1', label: 'Hospital', zone: 'critical', x: -15, z: -6, h: 7.8, crit: 1.0, bat: 0.94 },
+      { id: 'Node 2', label: 'Clinic', zone: 'critical', x: -16, z: 12, h: 6.4, crit: 0.92, bat: 0.88 },
+      { id: 'Node 3', label: 'School', zone: 'school', x: 15, z: -6, h: 6.9, crit: 0.72, bat: 0.85 },
+      { id: 'Node 4', label: 'Campus', zone: 'school', x: 16, z: 12, h: 6.6, crit: 0.64, bat: 0.80 },
+      { id: 'Node 5', label: 'Relay 5', zone: 'relay', x: -6, z: 3, h: 7.4, crit: 0.62, bat: 0.78 },
+      { id: 'Node 6', label: 'Relay 6', zone: 'relay', x: 6, z: 3, h: 7.0, crit: 0.42, bat: 0.36 },
+      { id: 'Node 7', label: 'Hub 7', zone: 'relay', x: 0, z: 15, h: 6.5, crit: 0.38, bat: 0.86 },
+      { id: 'Node 8', label: 'Relay 8', zone: 'relay', x: -1, z: -5, h: 6.8, crit: 0.46, bat: 0.72 }
     ];
 
     const CRIT_SCENARIO_EDGES = [
-      { from: 'Node 2', to: 'Node 1', weight: 2.2, dist: 18, lat: 5  },
-      { from: 'Node 1', to: 'Core',   weight: 5.8, dist: 19, lat: 13 },
-      { from: 'Node 1', to: 'Node 5', weight: 2.0, dist: 12, lat: 4  },
-      { from: 'Node 2', to: 'Node 5', weight: 3.6, dist: 14, lat: 9  },
-      { from: 'Node 2', to: 'Node 7', weight: 2.8, dist: 16, lat: 7  },
-      { from: 'Node 5', to: 'Node 8', weight: 2.3, dist: 10, lat: 5  },
-      { from: 'Node 8', to: 'Core',   weight: 2.9, dist: 11, lat: 6  },
-      { from: 'Node 5', to: 'Node 6', weight: 2.6, dist: 12, lat: 7  },
-      { from: 'Node 7', to: 'Node 5', weight: 3.0, dist: 13, lat: 8  },
-      { from: 'Node 7', to: 'Node 6', weight: 2.1, dist: 13, lat: 5  },
-      { from: 'Node 6', to: 'Node 8', weight: 2.4, dist: 11, lat: 6  },
-      { from: 'Node 6', to: 'Core',   weight: 3.1, dist: 20, lat: 9  },
-      { from: 'Node 7', to: 'Node 4', weight: 2.9, dist: 16, lat: 8  },
-      { from: 'Node 4', to: 'Node 3', weight: 2.7, dist: 18, lat: 7  },
-      { from: 'Node 4', to: 'Node 6', weight: 2.5, dist: 13, lat: 7  },
-      { from: 'Node 3', to: 'Core',   weight: 5.2, dist: 18, lat: 11 },
-      { from: 'Node 3', to: 'Node 8', weight: 2.5, dist: 16, lat: 7  }
+      { from: 'Node 2', to: 'Node 1', weight: 2.2, dist: 18, lat: 5 },
+      { from: 'Node 1', to: 'Core', weight: 5.8, dist: 19, lat: 13 },
+      { from: 'Node 1', to: 'Node 5', weight: 2.0, dist: 12, lat: 4 },
+      { from: 'Node 2', to: 'Node 5', weight: 3.6, dist: 14, lat: 9 },
+      { from: 'Node 2', to: 'Node 7', weight: 2.8, dist: 16, lat: 7 },
+      { from: 'Node 5', to: 'Node 8', weight: 2.3, dist: 10, lat: 5 },
+      { from: 'Node 8', to: 'Core', weight: 2.9, dist: 11, lat: 6 },
+      { from: 'Node 5', to: 'Node 6', weight: 2.6, dist: 12, lat: 7 },
+      { from: 'Node 7', to: 'Node 5', weight: 3.0, dist: 13, lat: 8 },
+      { from: 'Node 7', to: 'Node 6', weight: 2.1, dist: 13, lat: 5 },
+      { from: 'Node 6', to: 'Node 8', weight: 2.4, dist: 11, lat: 6 },
+      { from: 'Node 6', to: 'Core', weight: 3.1, dist: 20, lat: 9 },
+      { from: 'Node 7', to: 'Node 4', weight: 2.9, dist: 16, lat: 8 },
+      { from: 'Node 4', to: 'Node 3', weight: 2.7, dist: 18, lat: 7 },
+      { from: 'Node 4', to: 'Node 6', weight: 2.5, dist: 13, lat: 7 },
+      { from: 'Node 3', to: 'Core', weight: 5.2, dist: 18, lat: 11 },
+      { from: 'Node 3', to: 'Node 8', weight: 2.5, dist: 16, lat: 7 }
     ];
 
     let nodes = structuredClone(BASE_NODES);
@@ -955,12 +999,12 @@
     }
 
     const carConfigs = [
-      { axis: 'x', road: -2,  dir: 1,  speed: 6.2, color: 0x38bdf8, start: -20 },
-      { axis: 'x', road: -2,  dir: -1, speed: 5.4, color: 0xfbbf24, start: 18 },
-      { axis: 'x', road: 7,   dir: 1,  speed: 7.0, color: 0x34d399, start: -10 },
-      { axis: 'x', road: 15,  dir: -1, speed: 5.8, color: 0x60a5fa, start: 22 },
-      { axis: 'z', road: -14, dir: 1,  speed: 5.6, color: 0xf472b6, start: -15 },
-      { axis: 'z', road: 14,  dir: -1, speed: 6.4, color: 0x38bdf8, start: 16 }
+      { axis: 'x', road: -2, dir: 1, speed: 6.2, color: 0x38bdf8, start: -20 },
+      { axis: 'x', road: -2, dir: -1, speed: 5.4, color: 0xfbbf24, start: 18 },
+      { axis: 'x', road: 7, dir: 1, speed: 7.0, color: 0x34d399, start: -10 },
+      { axis: 'x', road: 15, dir: -1, speed: 5.8, color: 0x60a5fa, start: 22 },
+      { axis: 'z', road: -14, dir: 1, speed: 5.6, color: 0xf472b6, start: -15 },
+      { axis: 'z', road: 14, dir: -1, speed: 6.4, color: 0x38bdf8, start: 16 }
     ];
 
     for (const cfg of carConfigs) {
@@ -1304,9 +1348,272 @@
       return edges.find(e => (e.from === a && e.to === b) || (e.from === b && e.to === a));
     }
 
+    // --- DAPR (custom_algo2.py) State & Engine ---
+    const daprState = {
+      baseWeights: [0.50, 0.30, 0.20],
+      alpha: 0.50,
+      beta: 0.30,
+      gamma: 0.20,
+      hysteresis: 0.12,
+      maxRadioRange: 22.0,
+      lastRoutes: new Map(),
+      metrics: {
+        status: 'idle',
+        reroutes: 0,
+        newConnections: 0,
+        recoveries: 0,
+        failedAttempts: 0
+      }
+    };
+
+    function resetDaprState() {
+      daprState.alpha = 0.50;
+      daprState.beta = 0.30;
+      daprState.gamma = 0.20;
+      daprState.lastRoutes.clear();
+      daprState.metrics = {
+        status: 'idle',
+        reroutes: 0,
+        newConnections: 0,
+        recoveries: 0,
+        failedAttempts: 0
+      };
+      updateDaprPanel();
+    }
+
+    function daprEdgeUtil(e) {
+      if (typeof e.util === 'number') return THREE.MathUtils.clamp(e.util, 0.05, 1.2);
+      return THREE.MathUtils.clamp((e.weight || 3.0) / 10.0, 0.1, 0.95);
+    }
+
+    function daprEdgePrio(e, nodeMap) {
+      if (typeof e.prio === 'number') return e.prio;
+      const a = nodeMap.get(e.from);
+      const b = nodeMap.get(e.to);
+      if (!a || !b) return 0.5;
+      return Math.max(0.3, Math.min(a.crit ?? 0.5, b.crit ?? 0.5) + 0.12);
+    }
+
+    function daprAdaptWeights() {
+      const active = edges.filter(e => !failedNodes.has(e.from) && !failedNodes.has(e.to));
+      const avgLat = active.length ? active.reduce((s, e) => s + e.lat, 0) / active.length : 10.0;
+      const avgUtil = active.length ? active.reduce((s, e) => s + daprEdgeUtil(e), 0) / active.length : 0.25;
+      const latRatio = Math.max(0, Math.min(2.0, avgLat / 20.0));
+      const utilRatio = Math.max(0, Math.min(2.0, avgUtil / 0.70));
+      const [a0, b0, g0] = daprState.baseWeights;
+      const alphaRaw = a0 * (0.65 + 0.75 * latRatio);
+      const gammaRaw = g0 * (0.65 + 0.85 * utilRatio);
+      const stability = Math.max(0, 1.0 - 0.5 * (latRatio + utilRatio));
+      const betaRaw = b0 * (0.85 + 0.90 * stability);
+      const sum = alphaRaw + betaRaw + gammaRaw || 1.0;
+      daprState.alpha = alphaRaw / sum;
+      daprState.beta = betaRaw / sum;
+      daprState.gamma = gammaRaw / sum;
+    }
+
+    function daprDijkstra(src, dst, reqPriority, edgePool) {
+      if (!src || !dst || failedNodes.has(src) || failedNodes.has(dst)) return { path: null, cost: Infinity };
+      if (src === dst) return { path: [src], cost: 0 };
+      const nodeMap = new Map(nodes.map(n => [n.id, n]));
+      const eligible = edgePool.filter(e => {
+        if (failedNodes.has(e.from) || failedNodes.has(e.to)) return false;
+        if (reqPriority !== null && daprEdgePrio(e, nodeMap) < reqPriority) return false;
+        return true;
+      });
+      if (!eligible.length) return { path: null, cost: Infinity };
+
+      const maxLat = Math.max(10.0, ...eligible.map(e => e.lat));
+      const maxDist = Math.max(10.0, ...eligible.map(e => e.dist));
+      const maxUtil = Math.max(0.2, ...eligible.map(e => daprEdgeUtil(e)));
+
+      const adj = new Map(nodes.map(n => [n.id, []]));
+      for (const e of eligible) {
+        const c = daprState.alpha * (e.lat / maxLat)
+                + daprState.beta * (e.dist / maxDist)
+                + daprState.gamma * (daprEdgeUtil(e) / maxUtil);
+        if (adj.has(e.from) && adj.has(e.to)) {
+          adj.get(e.from).push({ next: e.to, cost: c });
+          adj.get(e.to).push({ next: e.from, cost: c });
+        }
+      }
+
+      const dist = new Map(nodes.map(n => [n.id, Infinity]));
+      const prev = new Map();
+      dist.set(src, 0);
+      const q = new Set(nodes.map(n => n.id));
+      while (q.size) {
+        let u = null, best = Infinity;
+        for (const cand of q) {
+          if (dist.get(cand) < best) { best = dist.get(cand); u = cand; }
+        }
+        if (!u || best === Infinity || u === dst) break;
+        q.delete(u);
+        for (const { next: v, cost: w } of (adj.get(u) || [])) {
+          if (!q.has(v)) continue;
+          const alt = dist.get(u) + w;
+          if (alt < dist.get(v)) {
+            dist.set(v, alt);
+            prev.set(v, u);
+          }
+        }
+      }
+      if (!prev.has(dst)) return { path: null, cost: Infinity };
+      const path = [];
+      let cur = dst;
+      while (cur) { path.push(cur); cur = prev.get(cur); }
+      return { path: path.reverse(), cost: dist.get(dst) };
+    }
+
+    function daprConnectedComponent(start) {
+      if (failedNodes.has(start)) return new Set();
+      const seen = new Set([start]);
+      const stack = [start];
+      while (stack.length) {
+        const cur = stack.pop();
+        for (const e of edges) {
+          if (failedNodes.has(e.from) || failedNodes.has(e.to)) continue;
+          if (e.from === cur && !seen.has(e.to)) { seen.add(e.to); stack.push(e.to); }
+          else if (e.to === cur && !seen.has(e.from)) { seen.add(e.from); stack.push(e.from); }
+        }
+      }
+      return seen;
+    }
+
+    function daprRecoverTopology(src, dst, reqPriority) {
+      const comp = daprConnectedComponent(src);
+      if (!comp.size) {
+        daprState.metrics.status = 'source_node_unavailable';
+        daprState.metrics.failedAttempts++;
+        return null;
+      }
+      const nodeMap = new Map(nodes.map(n => [n.id, n]));
+      const candidates = [];
+      for (const uId of comp) {
+        const nu = nodeMap.get(uId);
+        if (!nu) continue;
+        for (const nv of nodes) {
+          if (comp.has(nv.id) || failedNodes.has(nv.id)) continue;
+          const d = Math.hypot(nu.x - nv.x, nu.z - nv.z);
+          if (d <= daprState.maxRadioRange) {
+            const cand = {
+              from: uId,
+              to: nv.id,
+              dist: Math.max(4, Math.round(d)),
+              lat: Math.max(3, Math.round(4 + 0.35 * d)),
+              weight: Number((d * 0.22).toFixed(1)),
+              util: 0.22,
+              prio: Math.max(reqPriority ?? 0.5, Math.min(nu.crit ?? 0.7, nv.crit ?? 0.7) + 0.1),
+              synthetic: true
+            };
+            candidates.push(cand);
+          }
+        }
+      }
+      if (!candidates.length) {
+        daprState.metrics.status = 'no_feasible_candidate_link';
+        daprState.metrics.failedAttempts++;
+        return null;
+      }
+
+      let bestCand = null;
+      let bestPath = null;
+      let bestScore = Infinity;
+      for (const cand of candidates) {
+        const trial = [...edges, cand];
+        const res = daprDijkstra(src, dst, reqPriority, trial);
+        if (res.path && res.cost < bestScore) {
+          bestScore = res.cost;
+          bestCand = cand;
+          bestPath = res.path;
+        }
+      }
+      if (!bestCand || !bestPath) {
+        daprState.metrics.status = 'candidate_path_unreachable';
+        daprState.metrics.failedAttempts++;
+        return null;
+      }
+
+      edges.push(bestCand);
+      daprState.metrics.newConnections++;
+      daprState.metrics.recoveries++;
+      daprState.metrics.status = `link_established: ${bestCand.from} ↔ ${bestCand.to}`;
+      rebuildVisuals();
+      return bestPath;
+    }
+
+    function runDaprRoute(src, dst, traffic) {
+      daprAdaptWeights();
+      const reqPriority = traffic === 'Critical' ? 0.60 : null;
+      let { path, cost: newCost } = daprDijkstra(src, dst, reqPriority, edges);
+
+      if (!path) {
+        const recovered = daprRecoverTopology(src, dst, reqPriority);
+        if (recovered) {
+          const verified = daprDijkstra(src, dst, reqPriority, edges);
+          path = verified.path;
+          newCost = verified.cost;
+        }
+      } else {
+        daprState.metrics.status = 'optimal_route';
+      }
+
+      if (!path) return [];
+
+      const key = `${src}|${dst}`;
+      const prev = daprState.lastRoutes.get(key);
+      let chosenPath = path;
+      let chosenCost = newCost;
+
+      if (prev) {
+        const nodeMap = new Map(nodes.map(n => [n.id, n]));
+        let prevValid = prev.path.every(id => !failedNodes.has(id) && nodeMap.has(id));
+        if (prevValid) {
+          for (let i = 0; i < prev.path.length - 1; i++) {
+            const e = getEdge(prev.path[i], prev.path[i + 1]);
+            if (!e || (reqPriority !== null && daprEdgePrio(e, nodeMap) < reqPriority)) {
+              prevValid = false;
+              break;
+            }
+          }
+        }
+        const samePath = prev.path.join('>') === path.join('>');
+        if (!samePath) {
+          if (prevValid && Number.isFinite(prev.cost) && Number.isFinite(newCost)) {
+            if (newCost >= (1.0 - daprState.hysteresis) * prev.cost) {
+              chosenPath = prev.path;
+              chosenCost = prev.cost;
+              daprState.metrics.status = 'hysteresis_held';
+            } else {
+              daprState.metrics.reroutes++;
+            }
+          } else {
+            daprState.metrics.reroutes++;
+          }
+        }
+      }
+
+      daprState.lastRoutes.set(key, { path: [...chosenPath], cost: chosenCost });
+      return chosenPath;
+    }
+
+    function updateDaprPanel() {
+      const el = document.getElementById('dapr-metrics-block');
+      if (!el) return;
+      const m = daprState.metrics;
+      el.innerHTML =
+        `Status: ${m.status}<br>` +
+        `Weights: α ${daprState.alpha.toFixed(2)} / β ${daprState.beta.toFixed(2)} / γ ${daprState.gamma.toFixed(2)}<br>` +
+        `Reroutes: ${m.reroutes} · New Links: ${m.newConnections} · Recoveries: ${m.recoveries} · Failed: ${m.failedAttempts}`;
+    }
+
     function computeRoute(algo, src, dst, traffic) {
       if (!src || !dst || failedNodes.has(src) || failedNodes.has(dst)) return [];
       if (src === dst) return [src];
+
+      if (algo === 'DAPR') {
+        const res = daprDijkstra(src, dst, traffic === 'Critical' ? 0.60 : null, edges);
+        return res.path || [];
+      }
 
       const adj = new Map(nodes.map(n => [n.id, []]));
       for (const e of edges) {
@@ -1479,6 +1786,12 @@
           ev.glowMat.color.setHex(0x22d3ee);
           ev.glowMat.opacity = 0.36;
           ev.glowMesh.visible = true;
+        } else if (ev.edge.synthetic) {
+          ev.mat.color.setHex(0x34d399);
+          ev.mat.emissive.setHex(0x10b981);
+          ev.mat.emissiveIntensity = 0.65;
+          ev.mat.opacity = 0.92;
+          ev.glowMesh.visible = false;
         } else if (isCritLink) {
           ev.mat.color.setHex(0x818cf8);
           ev.mat.emissive.setHex(0x6366f1);
@@ -1538,7 +1851,8 @@
         { key: 'CW-BPR', label: 'CW-BPR', color: '#38bdf8', m: metricsOf(computeRoute('CW-BPR', src, dst, traffic)) },
         { key: 'HLR', label: 'HLR', color: '#a78bfa', m: metricsOf(computeRoute('HLR', src, dst, traffic)) },
         { key: 'PAGD', label: 'PAGD', color: '#34d399', m: metricsOf(computeRoute('PAGD', src, dst, traffic)) },
-        { key: 'ACMRH', label: 'ACMRH', color: '#fbbf24', m: metricsOf(computeRoute('ACMRH', src, dst, traffic)) }
+        { key: 'ACMRH', label: 'ACMRH', color: '#fbbf24', m: metricsOf(computeRoute('ACMRH', src, dst, traffic)) },
+        { key: 'DAPR', label: 'DAPR', color: '#f43f5e', m: metricsOf(computeRoute('DAPR', src, dst, traffic)) }
       ];
 
       function renderBars(targetId, getter) {
@@ -1579,10 +1893,11 @@
           <li>Lowest latency: ${lowLat}</li>
           <li>Lowest edge weight: ${lowWt}</li>
           <li>Shortest distance: ${lowDist}</li>
-          <li>Critical zone routing: ACMRH, CW-BPR</li>
+          <li>Critical zone routing: ACMRH, CW-BPR, DAPR</li>
           <li>Traffic evaluated: ${traffic}</li>
         `;
       }
+      updateDaprPanel();
     }
 
     function syncDropdowns() {
@@ -1610,15 +1925,24 @@
       const traffic = document.getElementById('sel-traffic').value;
 
       const prevStr = lastPath.join('>');
-      const path = computeRoute(algo, src, dst, traffic);
+      const path = algo === 'DAPR'
+        ? runDaprRoute(src, dst, traffic)
+        : computeRoute(algo, src, dst, traffic);
       const nextStr = path.join('>');
       if (prevStr && nextStr && prevStr !== nextStr) rerouteCount++;
 
       lastAlgo = algo;
       lastPath = path;
-      document.getElementById('status-msg').textContent = path.length
-        ? `Route (${algo}): ${path.join(' → ')}`
-        : 'No route available for the selected endpoints.';
+      if (algo === 'DAPR') {
+        const st = daprState.metrics.status;
+        document.getElementById('status-msg').textContent = path.length
+          ? `DAPR [${st}]: ${path.join(' → ')}`
+          : `DAPR [${st}]: No feasible route available.`;
+      } else {
+        document.getElementById('status-msg').textContent = path.length
+          ? `Route (${algo}): ${path.join(' → ')}`
+          : 'No route available for the selected endpoints.';
+      }
       refreshHighlight();
       updateComparison();
     }
@@ -1738,6 +2062,7 @@
       extraCounter = 0;
       linkSourceId = null;
       closeEdgeInspector();
+      resetDaprState();
       syncDropdowns();
       rebuildVisuals();
       document.getElementById('status-msg').textContent = 'Choose a route and run a visual step.';
@@ -1752,6 +2077,7 @@
       extraCounter = 8;
       linkSourceId = null;
       closeEdgeInspector();
+      resetDaprState();
       critZonesActive = true;
       document.getElementById('btn-crit-zones').classList.add('btn-crit-active');
       syncDropdowns();
@@ -1762,6 +2088,54 @@
       runVisualStep();
       document.getElementById('status-msg').textContent =
         `Criticality Scenario loaded (${lastAlgo}): ${lastPath.join(' → ')} · Try failing Node 1 or Node 5 to test rerouting.`;
+    });
+
+    let fluctuateToggle = false;
+    document.getElementById('btn-dapr-fluctuate').addEventListener('click', () => {
+      fluctuateToggle = !fluctuateToggle;
+      document.getElementById('sel-algo').value = 'DAPR';
+      if (lastPath.length >= 2) {
+        const e = getEdge(lastPath[0], lastPath[1]);
+        if (e) {
+          // Small fluctuation (~6%) triggers hysteresis hold; spike (+85%) triggers adaptive reroute
+          const factor = fluctuateToggle ? 1.06 : 1.85;
+          e.lat = Math.max(2, Math.round(e.lat * factor));
+          e.util = THREE.MathUtils.clamp((e.util ?? 0.3) * factor, 0.1, 1.15);
+        }
+      }
+      runVisualStep();
+    });
+
+    document.getElementById('btn-dapr-node9-heal').addEventListener('click', () => {
+      document.getElementById('sel-algo').value = 'DAPR';
+      nodes = nodes.filter(n => n.id !== 'Node 9');
+      edges = edges.filter(e => e.from !== 'Node 9' && e.to !== 'Node 9');
+      // Place Node 9 isolated within maxRadioRange (<= 22) of Hub 7 / Relay 6 / Campus
+      nodes.push({
+        id: 'Node 9', label: 'Clinic', zone: 'critical',
+        x: 9, z: 18, h: 6.4, crit: 0.90, bat: 0.85
+      });
+      syncDropdowns();
+      document.getElementById('sel-from').value = 'Node 9';
+      if (nodes.some(n => n.id === 'Core')) document.getElementById('sel-to').value = 'Core';
+      rebuildVisuals();
+      runVisualStep();
+    });
+
+    document.getElementById('btn-dapr-node9-oor').addEventListener('click', () => {
+      document.getElementById('sel-algo').value = 'DAPR';
+      nodes = nodes.filter(n => n.id !== 'Node 9');
+      edges = edges.filter(e => e.from !== 'Node 9' && e.to !== 'Node 9');
+      // Place Node 9 out of radio range (> 22 units from active nodes)
+      nodes.push({
+        id: 'Node 9', label: 'Relay', zone: 'relay',
+        x: 26, z: 22, h: 6.2, crit: 0.55, bat: 0.80
+      });
+      syncDropdowns();
+      document.getElementById('sel-from').value = 'Node 9';
+      if (nodes.some(n => n.id === 'Core')) document.getElementById('sel-to').value = 'Core';
+      rebuildVisuals();
+      runVisualStep();
     });
 
     document.getElementById('btn-step').addEventListener('click', runVisualStep);
@@ -1799,6 +2173,7 @@
       extraCounter = 3;
       linkSourceId = null;
       closeEdgeInspector();
+      resetDaprState();
       syncDropdowns();
       document.getElementById('sel-from').value = 'Core';
       document.getElementById('sel-to').value = 'Core';
@@ -2060,4 +2435,5 @@
     animate();
   </script>
 </body>
+
 </html>
