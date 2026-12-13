@@ -9,8 +9,7 @@ from algo1 import Algorithm as Algorithm1
 from algo2 import Algorithm as Algorithm2
 from algo3 import Algorithm as Algorithm3
 from custom_algo1 import Algorithm as Algorithm4
-
-import custom_algo1  
+from custom_algo2 import Algorithm as HeartbeatReachabilityAlgorithm
 
 
 class InteractiveNetworkGraph:
@@ -48,6 +47,12 @@ class InteractiveNetworkGraph:
     self._comparison_baseline = None
     self._comparison_refresh_suspended = True
     self._comparison_collapsed = False
+    self._heartbeat_elapsed = 0.0
+    self._heartbeat_energy_per_packet = 0.01
+    self._heartbeat_next_due = {}
+    self._heartbeat_stats = {}
+    self._heartbeat_pulse_phase = 0.0
+    self._heartbeat_canvas_positions = {}
 
     # Interaction states
     self.drag_node_id = None
@@ -61,8 +66,15 @@ class InteractiveNetworkGraph:
     self._refresh_comparison()
 
   def _setup_ui(self):
+    self.notebook = ttk.Notebook(self.root)
+    self.notebook.pack(fill=tk.BOTH, expand=True)
+    self.default_tab = tk.Frame(self.notebook, bg=self.bg_color)
+    self.heartbeat_tab = tk.Frame(self.notebook, bg=self.bg_color)
+    self.notebook.add(self.default_tab, text="Network")
+    self.notebook.add(self.heartbeat_tab, text="Heartbeat")
+
     # Top Control Toolbar
-    toolbar = tk.Frame(self.root, bg=self.toolbar_color, height=55, pady=8)
+    toolbar = tk.Frame(self.default_tab, bg=self.toolbar_color, height=55, pady=8)
     toolbar.pack(side=tk.TOP, fill=tk.X)
 
     btn_style = {
@@ -128,7 +140,7 @@ class InteractiveNetworkGraph:
     )
     help_label.pack(side=tk.RIGHT, padx=15)
 
-    runner = tk.Frame(self.root, bg="#0F172A", pady=5)
+    runner = tk.Frame(self.default_tab, bg="#0F172A", pady=5)
     runner.pack(side=tk.TOP, fill=tk.X)
 
     self.algorithm_var = tk.StringVar(value="Algo 1 - CW-BPR")
@@ -174,7 +186,7 @@ class InteractiveNetworkGraph:
     ).pack(side=tk.LEFT, padx=3)
 
     self.status_var = tk.StringVar(value="Choose a route and run a visual step.")
-    status_bar = tk.Frame(self.root, bg="#111827", padx=12, pady=4)
+    status_bar = tk.Frame(self.default_tab, bg="#111827", padx=12, pady=4)
     status_bar.pack(side=tk.TOP, fill=tk.X)
     tk.Label(
         status_bar, textvariable=self.status_var, bg="#111827", fg="#CBD5E1",
@@ -187,7 +199,7 @@ class InteractiveNetworkGraph:
     self.metrics_label.pack(side=tk.RIGHT, padx=(8, 0))
 
     # The canvas and comparison dock share the expandable content row.
-    content = tk.Frame(self.root, bg=self.bg_color)
+    content = tk.Frame(self.default_tab, bg=self.bg_color)
     content.pack(fill=tk.BOTH, expand=True)
     self.comparison_panel = tk.Frame(
         content, bg="#111827", width=370, padx=10, pady=8
@@ -227,6 +239,236 @@ class InteractiveNetworkGraph:
     self.canvas.bind("<ButtonPress-2>", self.on_connect_press)
     self.canvas.bind("<B2-Motion>", self.on_connect_drag)
     self.canvas.bind("<ButtonRelease-2>", self.on_connect_release)
+    self._build_heartbeat_tab()
+
+  def _build_heartbeat_tab(self):
+    self.heartbeat_source_var = tk.StringVar()
+    self.heartbeat_target_var = tk.StringVar()
+    self.heartbeat_node_var = tk.StringVar()
+    self.heartbeat_inspect_all_var = tk.BooleanVar(value=False)
+    self.heartbeat_battery_var = tk.DoubleVar(value=100.0)
+    self.heartbeat_priority_var = tk.StringVar(value="Standard")
+    self.heartbeat_range_var = tk.StringVar(value="320")
+    self.heartbeat_tick_var = tk.StringVar(value="1.0")
+
+    controls = tk.Frame(self.heartbeat_tab, bg="#0F172A", padx=12, pady=10)
+    controls.pack(fill=tk.X)
+    endpoints = tk.Frame(controls, bg="#0F172A")
+    endpoints.pack(fill=tk.X, pady=(0, 7))
+    tk.Label(
+        endpoints, text="Source", bg="#0F172A", fg="#CBD5E1",
+        font=("Segoe UI", 9),
+    ).pack(side=tk.LEFT, padx=(0, 5))
+    self.heartbeat_source_combo = ttk.Combobox(
+        endpoints, textvariable=self.heartbeat_source_var, width=16,
+        state="readonly",
+    )
+    self.heartbeat_source_combo.pack(side=tk.LEFT, padx=(0, 14))
+    tk.Label(
+        endpoints, text="Target", bg="#0F172A", fg="#CBD5E1",
+        font=("Segoe UI", 9),
+    ).pack(side=tk.LEFT, padx=(0, 5))
+    self.heartbeat_target_combo = ttk.Combobox(
+        endpoints, textvariable=self.heartbeat_target_var, width=16,
+        state="readonly",
+    )
+    self.heartbeat_target_combo.pack(side=tk.LEFT, padx=(0, 14))
+    ttk.Checkbutton(
+        endpoints, text="Inspect all nodes",
+        variable=self.heartbeat_inspect_all_var,
+        command=self._refresh_heartbeat_table,
+    ).pack(side=tk.LEFT)
+
+    options = tk.Frame(controls, bg="#0F172A")
+    options.pack(fill=tk.X, pady=(0, 8))
+    tk.Label(
+        options, text="Radio range (canvas units)", bg="#0F172A", fg="#CBD5E1",
+        font=("Segoe UI", 9),
+    ).pack(side=tk.LEFT, padx=(0, 5))
+    tk.Spinbox(
+        options, from_=40, to=2000, increment=10,
+        textvariable=self.heartbeat_range_var, width=8,
+    ).pack(side=tk.LEFT, padx=(0, 16))
+    tk.Label(
+        options, text="Tick (seconds)", bg="#0F172A", fg="#CBD5E1",
+        font=("Segoe UI", 9),
+    ).pack(side=tk.LEFT, padx=(0, 5))
+    tk.Spinbox(
+        options, from_=0.1, to=10.0, increment=0.5,
+        textvariable=self.heartbeat_tick_var, width=7,
+    ).pack(side=tk.LEFT)
+
+    actions = tk.Frame(controls, bg="#0F172A")
+    actions.pack(fill=tk.X, pady=(0, 9))
+    tk.Button(
+        actions, text="Test Reachability", command=self.test_heartbeat_reachability,
+        bg="#2563EB", fg="#FFFFFF", activebackground="#1D4ED8",
+        relief=tk.FLAT, padx=10, pady=5, cursor="hand2",
+    ).pack(side=tk.LEFT, padx=(0, 6))
+    tk.Button(
+        actions, text="Step Tick", command=self.step_heartbeat_tick,
+        bg="#0F766E", fg="#FFFFFF", activebackground="#115E59",
+        relief=tk.FLAT, padx=10, pady=5, cursor="hand2",
+    ).pack(side=tk.LEFT, padx=6)
+    tk.Button(
+        actions, text="Simulate 10 Ticks", command=self.simulate_heartbeat_ticks,
+        bg="#0F766E", fg="#FFFFFF", activebackground="#115E59",
+        relief=tk.FLAT, padx=10, pady=5, cursor="hand2",
+    ).pack(side=tk.LEFT, padx=6)
+    tk.Label(
+        actions, text="Node", bg="#0F172A", fg="#CBD5E1",
+        font=("Segoe UI", 9),
+    ).pack(side=tk.LEFT, padx=(18, 5))
+    self.heartbeat_node_combo = ttk.Combobox(
+        actions, textvariable=self.heartbeat_node_var, width=14,
+        state="readonly",
+    )
+    self.heartbeat_node_combo.pack(side=tk.LEFT, padx=(0, 6))
+    tk.Button(
+        actions, text="Fail Node", command=lambda: self.set_heartbeat_node_failed(True),
+        bg="#B91C1C", fg="#FFFFFF", activebackground="#991B1B",
+        relief=tk.FLAT, padx=8, pady=5, cursor="hand2",
+    ).pack(side=tk.LEFT, padx=3)
+    tk.Button(
+        actions, text="Restore Node", command=lambda: self.set_heartbeat_node_failed(False),
+        bg="#15803D", fg="#FFFFFF", activebackground="#166534",
+        relief=tk.FLAT, padx=8, pady=5, cursor="hand2",
+    ).pack(side=tk.LEFT, padx=3)
+
+    editor = tk.LabelFrame(
+        self.heartbeat_tab, text="Battery and priority",
+        bg="#111827", fg="#E2E8F0", padx=10, pady=7,
+        font=("Segoe UI", 9, "bold"),
+    )
+    editor.pack(fill=tk.X, padx=12, pady=(0, 9))
+    tk.Label(
+        editor, text="Battery", bg="#111827", fg="#CBD5E1",
+        font=("Segoe UI", 9),
+    ).pack(side=tk.LEFT, padx=(0, 5))
+    tk.Scale(
+        editor, from_=0, to=100, resolution=1, orient=tk.HORIZONTAL,
+        variable=self.heartbeat_battery_var, length=150,
+        bg="#111827", fg="#E2E8F0", troughcolor="#334155",
+        highlightthickness=0, showvalue=True,
+    ).pack(side=tk.LEFT, padx=(0, 12))
+    tk.Label(
+        editor, text="Priority", bg="#111827", fg="#CBD5E1",
+        font=("Segoe UI", 9),
+    ).pack(side=tk.LEFT, padx=(0, 5))
+    self.heartbeat_priority_combo = ttk.Combobox(
+        editor, textvariable=self.heartbeat_priority_var,
+        values=("Critical", "High", "Standard", "Low", "Bulk"),
+        width=10, state="readonly",
+    )
+    self.heartbeat_priority_combo.pack(side=tk.LEFT, padx=(0, 10))
+    tk.Button(
+        editor, text="Apply", command=self.apply_heartbeat_node_settings,
+        bg="#475569", fg="#FFFFFF", activebackground="#334155",
+        relief=tk.FLAT, padx=10, pady=4, cursor="hand2",
+    ).pack(side=tk.LEFT)
+    preset_style = {
+        "bg": "#0F766E",
+        "fg": "#FFFFFF",
+        "activebackground": "#115E59",
+        "activeforeground": "#FFFFFF",
+        "font": ("Segoe UI", 8, "bold"),
+        "relief": tk.FLAT,
+        "padx": 5,
+        "pady": 4,
+        "cursor": "hand2",
+    }
+    tk.Button(
+        editor, text="Preset 1\nHealthy High-Power",
+        command=self.apply_heartbeat_preset_healthy,
+        **preset_style,
+    ).pack(side=tk.LEFT, padx=(8, 3))
+    tk.Button(
+        editor, text="Preset 2\nLow-Battery Power Save",
+        command=self.apply_heartbeat_preset_power_save,
+        **preset_style,
+    ).pack(side=tk.LEFT, padx=3)
+    tk.Button(
+        editor, text="Preset 3\nFailure & Reconnect",
+        command=self.apply_heartbeat_preset_failure,
+        **preset_style,
+    ).pack(side=tk.LEFT, padx=3)
+
+    self.heartbeat_status_var = tk.StringVar(
+        value="Choose endpoints and test heartbeat reachability."
+    )
+    self.heartbeat_metrics_var = tk.StringVar(value="")
+    info_bar = tk.Frame(self.heartbeat_tab, bg="#111827", padx=12, pady=4)
+    info_bar.pack(fill=tk.X)
+    tk.Label(
+        info_bar, textvariable=self.heartbeat_status_var,
+        bg="#111827", fg="#E2E8F0", font=("Segoe UI", 9, "bold"),
+        anchor="w",
+    ).pack(side=tk.LEFT, fill=tk.X, expand=True)
+    tk.Label(
+        info_bar, textvariable=self.heartbeat_metrics_var,
+        bg="#111827", fg="#94A3B8", font=("Segoe UI", 8), anchor="e",
+    ).pack(side=tk.RIGHT, padx=(8, 0))
+
+    heartbeat_body = tk.Frame(self.heartbeat_tab, bg="#0B0F19")
+    heartbeat_body.pack(fill=tk.BOTH, expand=True)
+    heartbeat_body.grid_columnconfigure(0, weight=1)
+    heartbeat_body.grid_rowconfigure(0, weight=1)
+    graph_frame = tk.LabelFrame(
+        heartbeat_body, text="Live heartbeat mesh",
+        bg="#111827", fg="#E2E8F0", padx=8, pady=6,
+        font=("Segoe UI", 9, "bold"),
+    )
+    graph_frame.grid(row=0, column=0, sticky="nsew", padx=12, pady=(0, 4))
+    graph_content = tk.Frame(graph_frame, bg="#111827")
+    graph_content.pack(fill=tk.BOTH, expand=True)
+    self.heartbeat_graph_canvas = tk.Canvas(
+        graph_content, height=235, bg=self.bg_color, highlightthickness=0,
+    )
+    self.heartbeat_graph_canvas.pack(fill=tk.BOTH, expand=True)
+    self.heartbeat_graph_canvas.bind(
+        "<Configure>", self._refresh_heartbeat_graph
+    )
+
+    table_frame = tk.Frame(
+        heartbeat_body, bg="#0B0F19", padx=12, pady=4, height=138
+    )
+    table_frame.grid(row=1, column=0, sticky="ew")
+    table_frame.grid_propagate(False)
+    columns = ("node", "battery", "priority", "interval", "status", "sent", "used", "saved")
+    self.heartbeat_table = ttk.Treeview(
+        table_frame, columns=columns, show="headings", height=5
+    )
+    headings = {
+        "node": ("Node", 130),
+        "battery": ("Battery", 90),
+        "priority": ("Priority", 100),
+        "interval": ("Interval", 100),
+        "status": ("Heartbeat status", 300),
+        "sent": ("TX / OK", 90),
+        "used": ("Used", 90),
+        "saved": ("Saved", 90),
+    }
+    for column, (heading, width) in headings.items():
+      self.heartbeat_table.heading(column, text=heading)
+      self.heartbeat_table.column(column, width=width, minwidth=65, anchor=tk.W)
+    self.heartbeat_table.tag_configure("failed", foreground="#FCA5A5")
+    self.heartbeat_table.tag_configure("reachable", foreground="#86EFAC")
+    self.heartbeat_table.pack(side=tk.LEFT, fill=tk.X, expand=True)
+    scrollbar = ttk.Scrollbar(
+        table_frame, orient=tk.VERTICAL, command=self.heartbeat_table.yview
+    )
+    self.heartbeat_table.configure(yscrollcommand=scrollbar.set)
+    scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+
+    self.heartbeat_source_combo.bind(
+        "<<ComboboxSelected>>", self._heartbeat_selection_changed
+    )
+    self.heartbeat_target_combo.bind(
+        "<<ComboboxSelected>>", self._heartbeat_selection_changed
+    )
+    self.heartbeat_node_combo.bind(
+        "<<ComboboxSelected>>", self._load_heartbeat_node_settings
+    )
 
   def _build_comparison_panel(self):
     header = tk.Frame(self.comparison_panel, bg="#111827")
@@ -440,17 +682,33 @@ class InteractiveNetworkGraph:
     self.status_var.set(
         "Compare demo loaded: Node 7 → Core; missing topology was appended, existing links were preserved."
     )
+    self._invalidate_heartbeat_status("Demo topology loaded")
     self._refresh_comparison()
+    self._refresh_heartbeat_table()
 
   def _refresh_runner_controls(self):
     node_ids = [str(node_id) for node_id in self.nodes]
     for combo in (self.source_combo, self.destination_combo, self.failed_node_combo):
       combo["values"] = node_ids
+    heartbeat_combos = (
+        getattr(self, "heartbeat_source_combo", None),
+        getattr(self, "heartbeat_target_combo", None),
+        getattr(self, "heartbeat_node_combo", None),
+    )
+    for combo in heartbeat_combos:
+      if combo is not None:
+        combo["values"] = node_ids
 
     if not node_ids:
       self.source_var.set("")
       self.destination_var.set("")
       self.selected_node_var.set("")
+      if hasattr(self, "heartbeat_source_var"):
+        self.heartbeat_source_var.set("")
+        self.heartbeat_target_var.set("")
+        self.heartbeat_node_var.set("")
+        self.heartbeat_status_var.set("Add nodes to test heartbeat reachability.")
+        self._refresh_heartbeat_table()
       return
 
     destination = self.destination_var.get()
@@ -466,6 +724,837 @@ class InteractiveNetworkGraph:
     selected = self.selected_node_var.get()
     if selected not in node_ids:
       self.selected_node_var.set(source)
+    if hasattr(self, "heartbeat_source_var"):
+      heartbeat_source = self.heartbeat_source_var.get()
+      if heartbeat_source not in node_ids:
+        self.heartbeat_source_var.set(source)
+      heartbeat_target = self.heartbeat_target_var.get()
+      if heartbeat_target not in node_ids:
+        self.heartbeat_target_var.set(destination)
+      heartbeat_node = self.heartbeat_node_var.get()
+      if heartbeat_node not in node_ids:
+        self.heartbeat_node_var.set(self.heartbeat_source_var.get())
+      self._refresh_heartbeat_table()
+
+  def _heartbeat_battery_ratio(self, node_id):
+    attributes = self._node_attributes(node_id)
+    battery = max(
+          0.0,
+          self._comparison_number(
+              attributes.get("battery", attributes.get("energy", 1.0)), 1.0
+          ),
+    )
+    initial = max(
+          0.001,
+          self._comparison_number(
+              attributes.get(
+                  "initial_battery",
+                  attributes.get("initial_energy", battery if battery > 0 else 1.0),
+              ),
+              battery if battery > 0 else 1.0,
+          ),
+    )
+    return min(1.0, battery / initial)
+
+  def _heartbeat_priority_score(self, node_id):
+    attributes = self._node_attributes(node_id)
+    priority_values = {
+          "critical": 1.0,
+          "emergency": 1.0,
+          "high": 0.85,
+          "standard": 0.5,
+          "normal": 0.5,
+          "low": 0.25,
+          "bulk": 0.1,
+    }
+    priority = attributes.get("priority", attributes.get("traffic_class", "Standard"))
+    if isinstance(priority, str):
+        priority_score = priority_values.get(priority.strip().lower(), 0.5)
+    else:
+        numeric_priority = self._comparison_number(priority, 0.5)
+        priority_score = numeric_priority if numeric_priority <= 1.0 else numeric_priority / 10.0
+    criticality = min(
+          1.0,
+          max(0.0, self._comparison_number(attributes.get("criticality", 0.0), 0.0)),
+    )
+    return min(1.0, max(0.0, max(priority_score, criticality)))
+
+  def _heartbeat_priority_label(self, node_id):
+    attributes = self._node_attributes(node_id)
+    raw_priority = attributes.get("priority", attributes.get("traffic_class"))
+    if isinstance(raw_priority, str):
+        value = raw_priority.strip().title()
+        if value in ("Critical", "Emergency", "High", "Standard", "Normal", "Low", "Bulk"):
+          return "Critical" if value == "Emergency" else ("Standard" if value == "Normal" else value)
+    score = self._heartbeat_priority_score(node_id)
+    if score >= 0.9:
+        return "Critical"
+    if score >= 0.7:
+        return "High"
+    if score >= 0.4:
+        return "Standard"
+    if score >= 0.2:
+        return "Low"
+    return "Bulk"
+
+  def _heartbeat_interval(self, node_id):
+    battery_ratio = self._heartbeat_battery_ratio(node_id)
+    priority_score = self._heartbeat_priority_score(node_id)
+    interval = 1.0 + 9.0 * (1.0 - battery_ratio) ** 2
+    interval += 3.0 * (1.0 - priority_score) * battery_ratio
+    return min(10.0, max(1.0, interval))
+
+  def _heartbeat_node_unavailable(self, node_id):
+    attributes = self._node_attributes(node_id)
+    return (
+          node_id in self._failed_nodes
+          or attributes.get("active", attributes.get("alive", True)) is False
+          or str(attributes.get("status", "up")).lower() in ("down", "failed", "dead")
+          or self._heartbeat_battery_ratio(node_id) <= 0.0
+    )
+
+  def _heartbeat_radio_range(self):
+    return max(0.0, self._comparison_number(self.heartbeat_range_var.get(), 320.0))
+
+  def _heartbeat_topology(self, ignore_failures=False, enforce_range=True):
+    nodes = {}
+    for node_id, visual_data in self.nodes.items():
+        attributes = self._node_attributes(node_id)
+        healthy = (
+            attributes.get("active", attributes.get("alive", True)) is not False
+            and str(attributes.get("status", "up")).lower() not in ("down", "failed", "dead")
+            and self._heartbeat_battery_ratio(node_id) > 0.0
+        )
+        if node_id in self._failed_nodes and not ignore_failures:
+          healthy = False
+        nodes[str(node_id)] = {
+            "active": healthy,
+            "physical_pos": (visual_data.get("x", 0.0), visual_data.get("y", 0.0)),
+        }
+
+    edges = []
+    out_of_range = set()
+    radio_range = self._heartbeat_radio_range()
+    for edge in self.edges:
+        left, right = edge.get("u"), edge.get("v")
+        if left not in self.nodes or right not in self.nodes:
+          continue
+        params = self._clean_edge_params(edge.get("params", {}))
+        left_data, right_data = self.nodes[left], self.nodes[right]
+        geometric_distance = math.hypot(
+            float(left_data.get("x", 0.0)) - float(right_data.get("x", 0.0)),
+            float(left_data.get("y", 0.0)) - float(right_data.get("y", 0.0)),
+        )
+        edge_range = radio_range
+        declared_range = params.get("range", params.get("radio_range"))
+        if declared_range is not None:
+          edge_range = min(
+              edge_range,
+              max(0.0, self._comparison_number(declared_range, edge_range)),
+          )
+        in_range = geometric_distance <= edge_range
+        if not in_range:
+          out_of_range.add(frozenset((left, right)))
+        if enforce_range and not in_range:
+          continue
+
+        active = (
+            params.get("active", params.get("up", True)) is not False
+            and str(params.get("status", "up")).lower() not in ("down", "failed")
+        )
+        if ignore_failures:
+          active = True
+        edges.append({
+            "u": str(left),
+            "v": str(right),
+            "params": {
+                "latency": self._comparison_number(params.get("latency", params.get("weight", 10.0)), 10.0),
+                "distance": self._comparison_number(params.get("distance", params.get("weight", 10.0)), 10.0),
+                "priority": self._comparison_number(params.get("priority", 0.0), 0.0),
+                "utilization": self._comparison_number(params.get("utilization", 0.2), 0.2),
+                "active": active,
+                "bidirectional": params.get("bidirectional", True),
+            },
+        })
+    return nodes, edges, out_of_range
+
+  def _heartbeat_route_variant(
+        self, source, target, ignore_failures=False, enforce_range=True
+  ):
+    nodes, edges, _ = self._heartbeat_topology(
+          ignore_failures=ignore_failures, enforce_range=enforce_range
+    )
+    algorithm = HeartbeatReachabilityAlgorithm(
+          nodes=nodes,
+          edges=edges,
+          max_radio_range=self._heartbeat_radio_range(),
+          auto_recover=False,
+    )
+    if not ignore_failures:
+        for node_id in self._failed_nodes:
+          algorithm.handle_failure(node=str(node_id))
+        for link in self._failed_links:
+          algorithm.handle_failure(link=tuple(str(node_id) for node_id in link))
+    return algorithm.route(str(source), str(target))
+
+  def _heartbeat_probe(self, source, target):
+    if source not in self.nodes:
+        return {"reachable": False, "path": None, "reason": "Source node does not exist."}
+    if target not in self.nodes:
+        return {"reachable": False, "path": None, "reason": "Target node does not exist."}
+    if self._heartbeat_node_unavailable(source):
+        return {"reachable": False, "path": None, "reason": "Source node is failed or has no battery."}
+    if self._heartbeat_node_unavailable(target):
+        return {"reachable": False, "path": None, "reason": "Target node is failed or has no battery."}
+
+    path = self._heartbeat_route_variant(source, target)
+    if path:
+        return {"reachable": True, "path": path, "reason": "Reachable"}
+
+    path_without_range = self._heartbeat_route_variant(
+          source, target, enforce_range=False
+    )
+    path_without_failures = self._heartbeat_route_variant(
+          source, target, ignore_failures=True
+    )
+    path_without_constraints = self._heartbeat_route_variant(
+          source, target, ignore_failures=True, enforce_range=False
+    )
+    if path_without_range:
+        reason = "Blocked by an out-of-range radio link."
+    elif path_without_failures:
+        reason = "Blocked by a failed node or link."
+    elif path_without_constraints:
+        reason = "Blocked by combined failure and range constraints."
+    else:
+        _, _, out_of_range = self._heartbeat_topology()
+        reason = (
+            "No route; links are isolated or out of radio range."
+            if out_of_range else "No physical route connects these nodes."
+        )
+    return {"reachable": False, "path": None, "reason": reason}
+
+  def _heartbeat_sources(self):
+    if self.heartbeat_inspect_all_var.get():
+        return list(self.nodes)
+    source = self._resolve_node_id(self.heartbeat_source_var.get())
+    return [source] if source is not None else []
+
+  def _heartbeat_selection_changed(self, event=None):
+    if event is not None and event.widget not in (
+        self.heartbeat_source_combo, self.heartbeat_target_combo
+    ):
+      return
+    source = self.heartbeat_source_var.get()
+    target = self.heartbeat_target_var.get()
+    self._invalidate_heartbeat_status("Endpoints changed")
+    self.heartbeat_status_var.set(
+        f"Ready to test heartbeat reachability from {source} to {target}."
+    )
+    self._refresh_heartbeat_table()
+
+  def _heartbeat_record_attempt(self, source, target):
+    result = self._heartbeat_probe(source, target)
+    self._heartbeat_pulse_phase = (self._heartbeat_pulse_phase + 0.17) % 1.0
+    stats = self._heartbeat_stats.setdefault(
+          source,
+          {"sent": 0, "delivered": 0, "energy_used": 0.0, "status": "Not tested", "path": None, "monitored": False},
+    )
+    stats["monitored"] = True
+    stats["status"] = (
+          f"Reachable: {' → '.join(result['path'])}"
+          if result["reachable"] else f"Failed: {result['reason']}"
+    )
+    stats["path"] = result["path"]
+    if not self._heartbeat_node_unavailable(source):
+        stats["sent"] += 1
+        stats["energy_used"] += self._heartbeat_energy_per_packet
+        if result["reachable"]:
+          stats["delivered"] += 1
+    self._heartbeat_next_due[source] = (
+          self._heartbeat_elapsed + self._heartbeat_interval(source)
+    )
+    return result
+
+  def test_heartbeat_reachability(self):
+    target = self._resolve_node_id(self.heartbeat_target_var.get())
+    if target is None:
+        self.heartbeat_status_var.set("Choose a valid heartbeat target.")
+        return
+    sources = self._heartbeat_sources()
+    if not sources:
+        self.heartbeat_status_var.set("Choose a valid source node.")
+        return
+    results = [(source, self._heartbeat_record_attempt(source, target)) for source in sources]
+    reachable = sum(1 for _, result in results if result["reachable"])
+    if self.heartbeat_inspect_all_var.get():
+        self.heartbeat_status_var.set(
+            f"Heartbeat scan to {target}: {reachable}/{len(results)} nodes reachable."
+        )
+    else:
+        source, result = results[0]
+        if result["reachable"]:
+          self.heartbeat_status_var.set(
+              f"SUCCESS {source} → {target}: {' → '.join(result['path'])}"
+          )
+        else:
+          self.heartbeat_status_var.set(
+              f"FAILED {source} → {target}: {result['reason']}"
+          )
+    self._refresh_heartbeat_table()
+
+  def _heartbeat_tick_seconds(self):
+    return max(0.1, min(10.0, self._comparison_number(self.heartbeat_tick_var.get(), 1.0)))
+
+  def _step_heartbeat_tick(self, refresh=True):
+    self._heartbeat_elapsed += self._heartbeat_tick_seconds()
+    self._heartbeat_pulse_phase = (self._heartbeat_pulse_phase + 0.1) % 1.0
+    target = self._resolve_node_id(self.heartbeat_target_var.get())
+    due_count = 0
+    if target is not None:
+        for source in self._heartbeat_sources():
+          interval = self._heartbeat_interval(source)
+          next_due = self._heartbeat_next_due.setdefault(
+              source, self._heartbeat_elapsed + interval
+          )
+          if self._heartbeat_elapsed + 1e-9 >= next_due:
+            self._heartbeat_record_attempt(source, target)
+            due_count += 1
+    if due_count:
+        self.heartbeat_status_var.set(
+            f"Tick at {self._heartbeat_elapsed:.1f}s: {due_count} heartbeat check(s) processed."
+        )
+    elif target is None:
+        self.heartbeat_status_var.set("Choose a valid heartbeat target.")
+    else:
+        self.heartbeat_status_var.set(
+            f"Tick at {self._heartbeat_elapsed:.1f}s: waiting for the next heartbeat interval."
+        )
+    if refresh:
+        self._refresh_heartbeat_table()
+
+  def step_heartbeat_tick(self):
+    self._step_heartbeat_tick()
+
+  def simulate_heartbeat_ticks(self):
+    for _ in range(10):
+        self._step_heartbeat_tick(refresh=False)
+    self._refresh_heartbeat_table()
+
+  def _heartbeat_saved_energy(self, stats):
+    if not stats.get("monitored"):
+        return 0.0
+    baseline_sends = int(self._heartbeat_elapsed)
+    baseline_energy = baseline_sends * self._heartbeat_energy_per_packet
+    return max(0.0, baseline_energy - stats.get("energy_used", 0.0))
+
+  def _refresh_heartbeat_table(self):
+    if not hasattr(self, "heartbeat_table"):
+        return
+    current_nodes = set(self.nodes)
+    for node_id in list(self._heartbeat_stats):
+        if node_id not in current_nodes:
+          self._heartbeat_stats.pop(node_id, None)
+          self._heartbeat_next_due.pop(node_id, None)
+    for row in self.heartbeat_table.get_children():
+        self.heartbeat_table.delete(row)
+
+    total_sent = total_delivered = 0
+    total_energy = total_saved = 0.0
+    for node_id in self.nodes:
+        stats = self._heartbeat_stats.setdefault(
+            node_id,
+            {"sent": 0, "delivered": 0, "energy_used": 0.0, "status": "Not tested", "path": None, "monitored": False},
+        )
+        battery = self._heartbeat_battery_ratio(node_id)
+        priority = self._heartbeat_priority_label(node_id)
+        interval = self._heartbeat_interval(node_id)
+        self._heartbeat_next_due.setdefault(
+            node_id, self._heartbeat_elapsed + interval
+        )
+        saved = self._heartbeat_saved_energy(stats)
+        values = (
+            str(node_id),
+            f"{battery * 100:.0f}%",
+            priority,
+            f"{interval:.1f} s",
+            stats["status"],
+            f"{stats['sent']} / {stats['delivered']}",
+            f"{stats['energy_used']:.3f}",
+            f"{saved:.3f}",
+        )
+        tags = ()
+        if self._heartbeat_node_unavailable(node_id):
+          tags = ("failed",)
+        elif stats["path"]:
+          tags = ("reachable",)
+        self.heartbeat_table.insert("", tk.END, values=values, tags=tags)
+        total_sent += stats["sent"]
+        total_delivered += stats["delivered"]
+        total_energy += stats["energy_used"]
+        total_saved += saved
+
+    self.heartbeat_metrics_var.set(
+          f"Elapsed {self._heartbeat_elapsed:.1f}s · TX {total_sent} · "
+          f"OK {total_delivered} · Used {total_energy:.3f} · "
+          f"Saved vs 1s {total_saved:.3f}"
+    )
+    self._refresh_heartbeat_graph()
+
+  def _refresh_heartbeat_graph(self, event=None):
+    canvas = getattr(self, "heartbeat_graph_canvas", None)
+    if canvas is None:
+      return
+    if event is not None and event.widget is not canvas:
+      return
+    canvas.delete("all")
+    self._heartbeat_canvas_positions = {}
+    width = max(1, canvas.winfo_width())
+    height = max(1, canvas.winfo_height())
+    if width < 40 or height < 40:
+      return
+    if not self.nodes:
+      canvas.create_text(
+          width / 2, height / 2,
+          text="Add nodes and links in the Network tab to view the mesh.",
+          fill="#94A3B8", font=("Segoe UI", 10),
+      )
+      return
+
+    source_id = self._resolve_node_id(self.heartbeat_source_var.get())
+    target_id = self._resolve_node_id(self.heartbeat_target_var.get())
+    selected_id = self._resolve_node_id(self.heartbeat_node_var.get())
+    node_points = {}
+    for node_id, data in self.nodes.items():
+      try:
+        node_points[node_id] = (
+            float(data.get("x", 0.0)), float(data.get("y", 0.0))
+        )
+      except (TypeError, ValueError):
+        node_points[node_id] = (0.0, 0.0)
+
+    x_values = [point[0] for point in node_points.values()]
+    y_values = [point[1] for point in node_points.values()]
+    min_x, max_x = min(x_values), max(x_values)
+    min_y, max_y = min(y_values), max(y_values)
+    left, right = 54.0, max(54.0, width - 54.0)
+    top, bottom = 38.0, max(38.0, height - 79.0)
+    for node_id, (x, y) in node_points.items():
+      draw_x = (
+          (left + right) / 2
+          if max_x == min_x
+          else left + (x - min_x) * (right - left) / (max_x - min_x)
+      )
+      draw_y = (
+          (top + bottom) / 2
+          if max_y == min_y
+          else top + (y - min_y) * (bottom - top) / (max_y - min_y)
+      )
+      self._heartbeat_canvas_positions[node_id] = (draw_x, draw_y)
+
+    active_links = set()
+    paths = []
+    for stats in self._heartbeat_stats.values():
+      path = stats.get("path")
+      if path and str(stats.get("status", "")).startswith("Reachable:"):
+        paths.append(path)
+        active_links.update(
+            frozenset((path[index], path[index + 1]))
+            for index in range(len(path) - 1)
+        )
+
+    radio_range = self._heartbeat_radio_range()
+    for edge in self.edges:
+      left_id, right_id = edge.get("u"), edge.get("v")
+      if (
+          left_id not in self._heartbeat_canvas_positions
+          or right_id not in self._heartbeat_canvas_positions
+      ):
+        continue
+      x1, y1 = self._heartbeat_canvas_positions[left_id]
+      x2, y2 = self._heartbeat_canvas_positions[right_id]
+      params = self._clean_edge_params(edge.get("params", {}))
+      link = frozenset((left_id, right_id))
+      failed = (
+          link in self._failed_links
+          or self._heartbeat_node_unavailable(left_id)
+          or self._heartbeat_node_unavailable(right_id)
+          or params.get("active", params.get("up", True)) is False
+          or str(params.get("status", "up")).lower() in ("down", "failed")
+      )
+      physical_left = node_points[left_id]
+      physical_right = node_points[right_id]
+      edge_range = radio_range
+      declared_range = params.get("range", params.get("radio_range"))
+      if declared_range is not None:
+        edge_range = min(
+            edge_range,
+            max(0.0, self._comparison_number(declared_range, edge_range)),
+        )
+      out_of_range = math.hypot(
+          physical_left[0] - physical_right[0],
+          physical_left[1] - physical_right[1],
+      ) > edge_range
+      if failed:
+        color, line_width, dash = "#EF4444", 3, (5, 3)
+      elif out_of_range:
+        color, line_width, dash = "#64748B", 2, (3, 4)
+      elif link in active_links:
+        color, line_width, dash = "#22D3EE", 4, ()
+      else:
+        color, line_width, dash = self.edge_color, 2, ()
+      canvas.create_line(
+          x1, y1, x2, y2, fill=color, width=line_width, dash=dash,
+          arrow=tk.LAST if params.get("bidirectional") is False else tk.NONE,
+          tags=("heartbeat_edge",),
+      )
+      weight = params.get("weight")
+      if weight is not None:
+        label = f"w {weight}"
+        label_x, label_y = (x1 + x2) / 2, (y1 + y2) / 2
+        text_id = canvas.create_text(
+            label_x, label_y, text=label, fill="#E2E8F0",
+            font=("Segoe UI", 8, "bold"), tags=("heartbeat_edge_label",),
+        )
+        bounds = canvas.bbox(text_id)
+        if bounds:
+          canvas.create_rectangle(
+              bounds[0] - 4, bounds[1] - 2, bounds[2] + 4, bounds[3] + 2,
+              fill=self.pill_bg, outline=self.pill_border, width=1,
+              tags=("heartbeat_edge_pill",),
+          )
+          canvas.tag_raise(text_id)
+
+    for path in paths:
+      path_edges = len(path) - 1
+      if path_edges <= 0:
+        continue
+      progress = self._heartbeat_pulse_phase * path_edges
+      segment = min(path_edges - 1, int(progress))
+      fraction = progress - segment
+      start = self._heartbeat_canvas_positions.get(path[segment])
+      end = self._heartbeat_canvas_positions.get(path[segment + 1])
+      if start is None or end is None:
+        continue
+      pulse_x = start[0] + (end[0] - start[0]) * fraction
+      pulse_y = start[1] + (end[1] - start[1]) * fraction
+      canvas.create_oval(
+          pulse_x - 5, pulse_y - 5, pulse_x + 5, pulse_y + 5,
+          fill="#F8FAFC", outline="#22D3EE", width=2,
+          tags=("heartbeat_pulse",),
+      )
+
+    for node_id, (x, y) in self._heartbeat_canvas_positions.items():
+      unavailable = self._heartbeat_node_unavailable(node_id)
+      attributes = self._node_attributes(node_id)
+      battery = self._heartbeat_battery_ratio(node_id)
+      interval = self._heartbeat_interval(node_id)
+      radius = 27
+      if unavailable:
+        fill, outline = "#991B1B", "#FCA5A5"
+      else:
+        fill = self.nodes[node_id].get("color", "#38BDF8")
+        outline = "#34D399"
+        if node_id == source_id:
+          outline = "#22D3EE"
+        if node_id == target_id:
+          outline = "#FBBF24"
+        if node_id == selected_id:
+          outline = "#F8FAFC"
+      canvas.create_oval(
+          x - radius, y - radius, x + radius, y + radius,
+          fill=fill, outline=outline, width=3 if node_id in (
+              source_id, target_id, selected_id
+          ) else 2,
+          tags=("heartbeat_node", str(node_id)),
+      )
+      canvas.create_text(
+          x, y - 3, text=str(node_id), fill="#FFFFFF",
+          font=("Segoe UI", 8, "bold"), width=radius * 2 - 6,
+          tags=("heartbeat_node_label", str(node_id)),
+      )
+      if unavailable:
+        status_text, battery_color = "FAILED", "#FCA5A5"
+      else:
+        battery_color = (
+            "#4ADE80" if battery >= 0.6
+            else "#FBBF24" if battery >= 0.25
+            else "#F87171"
+        )
+        status_text = attributes.get("status", "ACTIVE")
+        if str(status_text).lower() not in ("active", "up", "online"):
+          status_text = "ACTIVE"
+      canvas.create_text(
+          x, y + radius + 10, text=f"{battery * 100:.0f}% · {status_text}",
+          fill=battery_color, font=("Segoe UI", 8, "bold"),
+          tags=("heartbeat_node_battery", str(node_id)),
+      )
+      frequency = 1.0 / interval if interval > 0 else 0.0
+      canvas.create_text(
+          x, y + radius + 23,
+          text=f"{interval:.1f}s · {frequency:.1f} Hz",
+          fill="#CBD5E1", font=("Segoe UI", 8),
+          tags=("heartbeat_node_interval", str(node_id)),
+      )
+
+  def _invalidate_heartbeat_status(self, reason):
+    for node_id, stats in self._heartbeat_stats.items():
+      if stats.get("monitored"):
+        stats["status"] = f"{reason}; retest"
+        stats["path"] = None
+      self._heartbeat_next_due[node_id] = (
+          self._heartbeat_elapsed + self._heartbeat_interval(node_id)
+      )
+
+  def _load_heartbeat_node_settings(self, event=None):
+    if event is not None and event.widget is not self.heartbeat_node_combo:
+      return
+    node_id = self._resolve_node_id(self.heartbeat_node_var.get())
+    if node_id is None:
+        return
+    self.heartbeat_battery_var.set(self._heartbeat_battery_ratio(node_id) * 100.0)
+    self.heartbeat_priority_var.set(self._heartbeat_priority_label(node_id))
+    self._refresh_heartbeat_graph()
+
+  def apply_heartbeat_node_settings(self):
+    node_id = self._resolve_node_id(self.heartbeat_node_var.get())
+    if node_id is None:
+        self.heartbeat_status_var.set("Choose a node to update.")
+        return
+    priority = self.heartbeat_priority_var.get()
+    self._set_heartbeat_node_profile(
+        node_id, self.heartbeat_battery_var.get(), priority
+    )
+    self._invalidate_heartbeat_status("Node settings changed")
+    self._visual_algorithm = None
+    self._visual_signature = None
+    algorithm, source, _ = self._ensure_visual_algorithm()
+    route = algorithm.route(source) if algorithm is not None and source is not None else None
+    self._draw_visual_state(route)
+    self._refresh_runner_metrics(route)
+    battery_value = self._comparison_number(
+        self._node_attributes(node_id).get("battery", 0.0), 0.0
+    )
+    self.heartbeat_status_var.set(
+          f"Updated {node_id}: battery {battery_value:.3g}, priority {priority}, "
+          f"heartbeat every {self._heartbeat_interval(node_id):.1f}s."
+    )
+    self._invalidate_heartbeat_status("Node failure state changed")
+    self._refresh_comparison()
+    self._refresh_heartbeat_table()
+
+  def _set_heartbeat_node_profile(self, node_id, battery_percent, priority):
+    attributes = self.nodes[node_id].setdefault("attributes", {})
+    effective_attributes = self._node_attributes(node_id)
+    battery = self._comparison_number(
+        effective_attributes.get("battery", effective_attributes.get("energy", 1.0)),
+        1.0,
+    )
+    initial_battery = self._comparison_number(
+        effective_attributes.get(
+            "initial_battery",
+            effective_attributes.get("initial_energy", battery if battery > 0 else 1.0),
+        ),
+        battery if battery > 0 else 1.0,
+    )
+    initial_battery = max(0.001, initial_battery)
+    priority_scores = {
+        "Critical": 1.0, "High": 0.85, "Standard": 0.5, "Low": 0.25, "Bulk": 0.1,
+    }
+    profile = {
+        "initial_battery": initial_battery,
+        "battery": initial_battery * min(
+            1.0, max(0.0, self._comparison_number(battery_percent, 0.0) / 100.0)
+        ),
+        "priority": priority,
+        "criticality": priority_scores.get(priority, 0.5),
+    }
+    attributes.update(profile)
+    if node_id in self._demo_attribute_overrides:
+      self._demo_attribute_overrides[node_id].update(profile)
+
+  def _heartbeat_node_is_critical(self, node_id):
+    attributes = self._node_attributes(node_id)
+    role = str(attributes.get("role", "")).strip().lower()
+    priority = str(
+        attributes.get("priority", attributes.get("traffic_class", ""))
+    ).strip().lower()
+    return (
+        str(node_id).strip().lower() == "core"
+        or role in ("core", "gateway", "critical")
+        or priority in ("critical", "emergency")
+        or self._comparison_number(attributes.get("criticality", 0.0), 0.0) >= 0.9
+    )
+
+  def _restore_heartbeat_topology(self):
+    self._failed_nodes.clear()
+    self._failed_links.clear()
+    for node_id, node_data in self.nodes.items():
+      attributes = node_data.setdefault("attributes", {})
+      attributes["active"] = True
+      if str(attributes.get("status", "up")).lower() in ("down", "failed", "dead"):
+        attributes["status"] = "up"
+      overrides = self._demo_attribute_overrides.get(node_id)
+      if overrides is not None:
+        overrides["active"] = True
+        if str(overrides.get("status", "up")).lower() in ("down", "failed", "dead"):
+          overrides["status"] = "up"
+    for edge in self.edges:
+      params = edge.get("params")
+      if not isinstance(params, dict):
+        params = {}
+        edge["params"] = params
+      params["active"] = True
+      if "up" in params:
+        params["up"] = True
+      if str(params.get("status", "up")).lower() in ("down", "failed"):
+        params["status"] = "up"
+
+  def _refresh_after_heartbeat_preset(self):
+    self._invalidate_heartbeat_status("Preset applied")
+    self._visual_algorithm = None
+    self._visual_signature = None
+    algorithm, source, _ = self._ensure_visual_algorithm()
+    route = algorithm.route(source) if algorithm is not None and source is not None else None
+    self._draw_visual_state(route)
+    self._refresh_runner_metrics(route)
+    self._refresh_comparison()
+    self._refresh_heartbeat_table()
+
+  def apply_heartbeat_preset_healthy(self):
+    if not self.nodes:
+      self.heartbeat_status_var.set("Add nodes before applying a heartbeat preset.")
+      return
+    self._restore_heartbeat_topology()
+    for node_id in self.nodes:
+      priority = "Critical" if self._heartbeat_node_is_critical(node_id) else "High"
+      self._set_heartbeat_node_profile(node_id, 95.0, priority)
+    self._refresh_after_heartbeat_preset()
+    self._load_heartbeat_node_settings()
+    self.heartbeat_status_var.set(
+        "Healthy preset applied: all nodes at 95% battery; links active."
+    )
+
+  def apply_heartbeat_preset_power_save(self):
+    if not self.nodes:
+      self.heartbeat_status_var.set("Add nodes before applying a heartbeat preset.")
+      return
+    self._restore_heartbeat_topology()
+    for node_id in self.nodes:
+      if self._heartbeat_node_is_critical(node_id):
+        self._set_heartbeat_node_profile(node_id, 95.0, "Critical")
+      else:
+        self._set_heartbeat_node_profile(node_id, 20.0, "Bulk")
+    self._refresh_after_heartbeat_preset()
+    self._load_heartbeat_node_settings()
+    self.heartbeat_status_var.set(
+        "Power-save preset applied: critical nodes stay fast; other nodes use 20% battery."
+    )
+
+  def apply_heartbeat_preset_failure(self):
+    if len(self.nodes) < 2:
+      self.heartbeat_status_var.set(
+          "Add at least two nodes before applying the failure preset."
+      )
+      return
+    self._restore_heartbeat_topology()
+    target = (
+        self._resolve_node_id(self.heartbeat_target_var.get())
+        or self._resolve_node_id(self.destination_var.get())
+        or ("Core" if "Core" in self.nodes else next(iter(self.nodes)))
+    )
+    candidate_sources = []
+    for source in (
+        self._resolve_node_id(self.heartbeat_source_var.get()),
+        self._resolve_node_id(self.source_var.get()),
+        *self.nodes.keys(),
+    ):
+      if source is not None and source != target and source not in candidate_sources:
+        candidate_sources.append(source)
+
+    rerouted = None
+    for source in candidate_sources:
+      baseline = self._heartbeat_probe(source, target)
+      path = baseline.get("path")
+      if not baseline.get("reachable") or not path or len(path) < 2:
+        continue
+      for index in range(len(path) - 1):
+        link = frozenset((str(path[index]), str(path[index + 1])))
+        edge = next(
+            (
+                item for item in self.edges
+                if frozenset((str(item.get("u")), str(item.get("v")))) == link
+            ),
+            None,
+        )
+        if edge is None:
+          continue
+        self._failed_links.add(link)
+        alternative = self._heartbeat_probe(source, target)
+        if (
+            alternative.get("reachable")
+            and alternative.get("path") != path
+        ):
+          rerouted = (source, alternative["path"])
+          break
+        self._failed_links.discard(link)
+      if rerouted:
+        break
+
+    if rerouted:
+      source, alternate_path = rerouted
+      self.heartbeat_source_var.set(str(source))
+      failure_message = (
+          f"Failed link {source}—{target}; rerouted via "
+          f"{' → '.join(map(str, alternate_path))}."
+      )
+    else:
+      relay = next(
+          (
+              node_id for node_id in self.nodes
+              if node_id != target and not self._heartbeat_node_is_critical(node_id)
+          ),
+          next((node_id for node_id in self.nodes if node_id != target), None),
+      )
+      if relay is None:
+        self.heartbeat_status_var.set("No relay node is available to fail.")
+        return
+      self._failed_nodes.add(relay)
+      self.heartbeat_node_var.set(str(relay))
+      failure_message = f"Failed relay {relay}; testing remaining nodes."
+
+    self.heartbeat_target_var.set(str(target))
+    self.heartbeat_inspect_all_var.set(True)
+    self._refresh_after_heartbeat_preset()
+    self._load_heartbeat_node_settings()
+    self.test_heartbeat_reachability()
+    scan_message = self.heartbeat_status_var.get()
+    self.heartbeat_status_var.set(f"{failure_message} {scan_message}")
+
+  def set_heartbeat_node_failed(self, failed):
+    node_id = self._resolve_node_id(self.heartbeat_node_var.get())
+    if node_id is None:
+        self.heartbeat_status_var.set("Choose a node before changing its failure state.")
+        return
+    if failed:
+        self._failed_nodes.add(node_id)
+        if self._visual_algorithm is not None:
+          self._visual_algorithm.handle_failure(node=node_id)
+        state_text = "failed"
+    else:
+        self._failed_nodes.discard(node_id)
+        if self._visual_algorithm is not None:
+          self._visual_algorithm.restore(node=node_id)
+        state_text = "restored"
+    self._invalidate_heartbeat_status("Node state changed")
+    source = self._resolve_node_id(self.source_var.get())
+    algorithm, source, _ = self._ensure_visual_algorithm()
+    route = algorithm.route(source) if algorithm is not None and source is not None else None
+    self._draw_visual_state(route)
+    self._refresh_runner_metrics(route)
+    self.heartbeat_status_var.set(f"Node {node_id} {state_text}.")
+    self._refresh_comparison()
+    self._refresh_heartbeat_table()
 
   def _resolve_node_id(self, value):
     return next((node_id for node_id in self.nodes if str(node_id) == value), None)
@@ -608,6 +1697,8 @@ class InteractiveNetworkGraph:
       link = frozenset((edge.get("u"), edge.get("v")))
       if edge.get("u") in self._failed_nodes or edge.get("v") in self._failed_nodes:
         style = {"fill": "#EF4444", "width": 3, "dash": (3, 3)}
+      elif link in self._failed_links:
+        style = {"fill": "#EF4444", "width": 3, "dash": (5, 3)}
       elif link in rerouted_links:
         style = {"fill": "#F59E0B", "width": 4, "dash": (7, 3)}
       elif link in active_links:
@@ -1121,11 +2212,15 @@ class InteractiveNetworkGraph:
           (f"rerouted via {' → '.join(map(str, route))}" if route else "no route remains.")
       )
       self._refresh_comparison()
+      self._invalidate_heartbeat_status("Node failure state changed")
+      self._refresh_heartbeat_table()
     except (KeyError, TypeError, ValueError, IndexError, RuntimeError, tk.TclError) as error:
       self.status_var.set(f"Failure recovery error: {error}")
       self._draw_visual_state(None)
       self._refresh_runner_metrics()
+      self._invalidate_heartbeat_status("Node failure state changed")
       self._refresh_comparison()
+      self._refresh_heartbeat_table()
 
   def fail_selected_node(self):
     self._fail_node(self._resolve_node_id(self.selected_node_var.get()))
@@ -1150,6 +2245,8 @@ class InteractiveNetworkGraph:
     self._refresh_runner_metrics()
     self.status_var.set("Visual test reset; canvas topology is unchanged.")
     self._refresh_comparison()
+    self._invalidate_heartbeat_status("Failure state reset")
+    self._refresh_heartbeat_table()
 
   # ==========================================
   # Node & Edge Creation
@@ -1180,6 +2277,8 @@ class InteractiveNetworkGraph:
     y = 350 + offset
     self.create_node(name, x, y, color_code)
     self.node_counter += 1
+    self._invalidate_heartbeat_status("Topology changed")
+    self._refresh_heartbeat_table()
     self._refresh_comparison()
 
   def create_node(self, node_id, x, y, color="#38BDF8", radius=26, attributes=None):
@@ -1384,6 +2483,7 @@ class InteractiveNetworkGraph:
       )
       self.canvas.coords(node["text"], event.x, event.y)
       self._update_connected_edges(self.drag_node_id)
+      self._refresh_heartbeat_graph()
 
   def on_left_release(self, event):
     # Finish Shift+Drag connection if active
@@ -1448,6 +2548,8 @@ class InteractiveNetworkGraph:
       )
       if weight is not None:
         self.create_edge(source_id, target_id, {"weight": weight})
+        self._invalidate_heartbeat_status("Topology changed")
+        self._refresh_heartbeat_table()
         self._refresh_comparison()
 
   # ==========================================
@@ -1463,6 +2565,7 @@ class InteractiveNetworkGraph:
     if new_color:
       self.nodes[node_id]["color"] = new_color
       self.canvas.itemconfig(self.nodes[node_id]["oval"], fill=new_color)
+      self._refresh_heartbeat_graph()
 
   def edit_edge_dialog(self, edge):
     """Modal window to edit weight, distance, or add/remove custom parameters."""
@@ -1536,6 +2639,8 @@ class InteractiveNetworkGraph:
       self._update_connected_edges(edge["u"])
       self._refresh_runner_controls()
       dialog.destroy()
+      self._invalidate_heartbeat_status("Link parameters changed")
+      self._refresh_heartbeat_table()
       self._refresh_comparison()
 
     def delete_edge():
@@ -1545,6 +2650,8 @@ class InteractiveNetworkGraph:
       self.edges.remove(edge)
       self._refresh_runner_controls()
       dialog.destroy()
+      self._invalidate_heartbeat_status("Link removed")
+      self._refresh_heartbeat_table()
       self._refresh_comparison()
 
     btn_frame = tk.Frame(dialog, bg="#111827")

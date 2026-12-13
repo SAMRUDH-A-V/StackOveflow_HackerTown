@@ -2089,7 +2089,7 @@
       document.getElementById('status-msg').textContent =
         `Criticality Scenario loaded (${lastAlgo}): ${lastPath.join(' → ')} · Try failing Node 1 or Node 5 to test rerouting.`;
     });
-
+    
     let fluctuateToggle = false;
     document.getElementById('btn-dapr-fluctuate').addEventListener('click', () => {
       fluctuateToggle = !fluctuateToggle;
