@@ -19,12 +19,10 @@
       --text-bright: #f8fafc;
       --muted: #8b9bb4;
       --blue: #2563eb;
-      --blue-glow: rgba(59, 130, 246, 0.35);
       --green: #15803d;
       --orange: #c2410c;
       --red: #b91c1c;
       --cyan: #38bdf8;
-      --cyan-soft: rgba(56, 189, 248, 0.14);
     }
 
     * {
@@ -45,7 +43,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Top Action Bar */
     .top-actions {
       display: flex;
       align-items: center;
@@ -97,7 +94,6 @@
       letter-spacing: 0.01em;
     }
 
-    /* Second Control Bar */
     .sub-controls {
       display: flex;
       align-items: center;
@@ -211,7 +207,6 @@
       border-color: #f87171;
     }
 
-    /* Status Strip */
     .status-bar {
       display: flex;
       align-items: center;
@@ -244,7 +239,6 @@
       border: 1px solid var(--border);
     }
 
-    /* Main Workspace Split */
     .workspace {
       flex: 1;
       display: flex;
@@ -312,7 +306,6 @@
       box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.45), 0 0 16px rgba(56, 189, 248, 0.5);
     }
 
-    /* Compact Edge Inspector */
     #edge-inspector {
       position: absolute;
       right: 12px;
@@ -426,6 +419,11 @@
       background: rgba(12, 24, 48, 0.92);
     }
 
+    .bldg-tag.heartbeat-route {
+      border-color: rgba(74, 222, 128, 0.85);
+      box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.35), 0 0 12px rgba(34, 197, 94, 0.2);
+    }
+
     .bldg-tag.failed {
       background: rgba(127, 29, 29, 0.92);
       border-color: #ef4444;
@@ -441,18 +439,14 @@
     }
 
     @keyframes tagPulseRed {
-
-      0%,
-      100% {
+      0%, 100% {
         box-shadow: 0 0 8px rgba(239, 68, 68, 0.4);
       }
-
       50% {
         box-shadow: 0 0 18px rgba(239, 68, 68, 0.85);
       }
     }
 
-    /* HUD Legend Overlay */
     .scene-legend {
       position: absolute;
       left: 12px;
@@ -483,7 +477,6 @@
       border-radius: 2px;
     }
 
-    /* Right Comparison Panel */
     #comp-panel {
       width: 310px;
       background: var(--panel);
@@ -624,11 +617,148 @@
       left: 0;
       color: var(--cyan);
     }
+
+    .panel-tabs {
+      display: flex;
+      gap: 6px;
+      margin: 0 0 8px;
+    }
+
+    .panel-tabs button {
+      flex: 1;
+      padding: 5px 7px;
+      font-size: 10.5px;
+    }
+
+    .panel-tabs button.active {
+      border-color: var(--cyan);
+      box-shadow: inset 0 -2px 0 var(--cyan);
+    }
+
+    #comp-panel.collapsed .panel-tabs {
+      display: none;
+    }
+
+    #comparison-view[hidden],
+    #heartbeat-view[hidden] {
+      display: none !important;
+    }
+
+    .heartbeat-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .heartbeat-field {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .heartbeat-field select,
+    .heartbeat-field input:not([type="checkbox"]) {
+      width: 100%;
+      min-width: 0;
+      padding: 5px 6px;
+      font-size: 10.5px;
+    }
+
+    .heartbeat-field input[type="range"] {
+      accent-color: var(--cyan);
+      padding: 0;
+    }
+
+    .heartbeat-wide {
+      grid-column: 1 / -1;
+    }
+
+    .heartbeat-inline,
+    .heartbeat-actions,
+    .heartbeat-presets {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .heartbeat-inline > * {
+      flex: 1;
+      min-width: 85px;
+    }
+
+    .heartbeat-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .heartbeat-actions button,
+    .heartbeat-presets button {
+      flex: 1;
+      padding: 5px 6px;
+      font-size: 9.5px;
+    }
+
+    .heartbeat-presets button {
+      min-width: 78px;
+      padding: 5px 4px;
+      font-size: 9px;
+    }
+
+    .heartbeat-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    .heartbeat-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 9.5px;
+    }
+
+    .heartbeat-table th,
+    .heartbeat-table td {
+      padding: 5px 4px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .heartbeat-table th {
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 700;
+    }
+
+    .heartbeat-table td small {
+      display: block;
+      color: var(--muted);
+      font-size: 8px;
+    }
+
+    .heartbeat-table tr.failed td:last-child {
+      color: #fca5a5;
+    }
+
+    .heartbeat-table tr.reachable td:last-child {
+      color: #86efac;
+    }
   </style>
 </head>
 
 <body>
-  <!-- Row 1: Exact Action Buttons -->
   <div class="top-actions">
     <div class="left-actions">
       <span class="brand-pill"><span class="brand-dot"></span>NetCity 3D</span>
@@ -643,7 +773,6 @@
     </div>
   </div>
 
-  <!-- Row 2: Exact Algorithm & Failure Controls -->
   <div class="sub-controls">
     <label for="sel-algo">Algorithm</label>
     <select id="sel-algo">
@@ -680,20 +809,17 @@
     <button class="btn-gray" id="btn-reset">Reset Test</button>
   </div>
 
-  <!-- Row 3: Exact Status & Counters -->
   <div class="status-bar">
     <div id="status-msg">Choose a route and run a visual step.</div>
     <div id="stats-msg">Delivery 0% | Reroutes 0 | Active 0 | Failed 0</div>
   </div>
 
-  <!-- Main 3D Canvas + Right Algorithm Comparison Panel -->
   <div class="workspace">
     <div id="scene-pane">
       <div id="labels-layer"></div>
       <div class="scene-legend" id="scene-legend">
         <span class="legend-item"><span class="legend-swatch" style="background:#ec4899;"></span>Core</span>
-        <span class="legend-item"><span class="legend-swatch" style="background:#3b82f6;"></span>Hospital /
-          Clinic</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#3b82f6;"></span>Hospital / Clinic</span>
         <span class="legend-item"><span class="legend-swatch" style="background:#f59e0b;"></span>School / Campus</span>
         <span class="legend-item"><span class="legend-swatch" style="background:#10b981;"></span>Relay / Hub</span>
         <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8;"></span>Active Route</span>
@@ -727,13 +853,17 @@
 
     <aside id="comp-panel">
       <div class="comp-header">
-        <h3>Algorithm Comparison</h3>
+        <h3 id="panel-title">Algorithm Comparison</h3>
         <div style="display:flex;gap:5px;">
           <button class="btn-gray" id="btn-min" style="padding:3px 8px;">-</button>
           <button class="btn-blue" id="btn-refresh" style="padding:3px 8px;">Refresh</button>
         </div>
       </div>
-      <div class="comp-body">
+      <div class="panel-tabs" role="tablist" aria-label="Sidebar views">
+        <button class="btn-gray active" id="btn-view-comparison" type="button" role="tab" aria-selected="true">Comparison</button>
+        <button class="btn-gray" id="btn-view-heartbeat" type="button" role="tab" aria-selected="false">Heartbeat</button>
+      </div>
+      <div class="comp-body" id="comparison-view">
         <div class="comp-sub" id="comp-sub">From Core → Core · Traffic Node Default · Failed nodes 0 / links 0</div>
 
         <div class="section-title">Latency</div>
@@ -759,6 +889,72 @@
           <button class="btn-red" id="btn-dapr-node9-oor" style="padding:4px 7px;font-size:10.5px;">Node 9 Out-of-Range</button>
         </div>
       </div>
+      <div class="comp-body" id="heartbeat-view" role="tabpanel" hidden>
+        <div class="comp-sub" id="heartbeat-status">Choose source and target to test heartbeat reachability.</div>
+        <div class="heartbeat-controls">
+          <label class="heartbeat-field">Source
+            <select id="heartbeat-source"></select>
+          </label>
+          <label class="heartbeat-field">Target
+            <select id="heartbeat-target"></select>
+          </label>
+          <label class="heartbeat-field">Radio range
+            <input id="heartbeat-range" type="number" min="1" step="1" value="22" />
+          </label>
+          <label class="heartbeat-field">Tick interval (seconds)
+            <input id="heartbeat-tick" type="number" min="0.1" max="10" step="0.1" value="1" />
+          </label>
+          <label class="heartbeat-check heartbeat-wide">
+            <input id="heartbeat-inspect-all" type="checkbox" />
+            Inspect all nodes
+          </label>
+          <div class="heartbeat-actions heartbeat-wide">
+            <button class="btn-blue" id="btn-heartbeat-test" type="button">Test</button>
+            <button class="btn-green" id="btn-heartbeat-step" type="button">Step Tick</button>
+            <button class="btn-green" id="btn-heartbeat-simulate" type="button">10 Ticks</button>
+          </div>
+          <label class="heartbeat-field heartbeat-wide">Node
+            <select id="heartbeat-node"></select>
+          </label>
+          <div class="heartbeat-actions heartbeat-wide">
+            <button class="btn-red" id="btn-heartbeat-fail" type="button">Fail Node</button>
+            <button class="btn-green" id="btn-heartbeat-restore" type="button">Restore Node</button>
+            <button class="btn-orange" id="btn-heartbeat-fail-link" type="button">Fail Selected Link</button>
+            <button class="btn-gray" id="btn-heartbeat-reconnect" type="button">Reconnect Links</button>
+          </div>
+          <label class="heartbeat-field">Battery <span id="heartbeat-battery-label">100%</span>
+            <input id="heartbeat-battery" type="range" min="0" max="100" step="1" value="100" />
+          </label>
+          <label class="heartbeat-field">Priority
+            <select id="heartbeat-priority">
+              <option>Critical</option>
+              <option>High</option>
+              <option selected>Standard</option>
+              <option>Low</option>
+              <option>Bulk</option>
+            </select>
+          </label>
+          <div class="heartbeat-actions heartbeat-wide">
+            <button class="btn-blue" id="btn-heartbeat-apply" type="button">Apply Node Settings</button>
+          </div>
+          <div class="heartbeat-presets heartbeat-wide">
+            <button class="btn-green" id="btn-heartbeat-preset-healthy" type="button">P1 Healthy</button>
+            <button class="btn-orange" id="btn-heartbeat-preset-save" type="button">P2 Power Save</button>
+            <button class="btn-red" id="btn-heartbeat-preset-failure" type="button">P3 Failure</button>
+          </div>
+        </div>
+        <div class="section-title">Heartbeat telemetry</div>
+        <div class="mono-block" id="heartbeat-metrics">Elapsed 0.0s · TX 0 · OK 0 · Used 0.000 · Saved vs 1s 0.000</div>
+        <div class="section-title">Node status</div>
+        <div class="heartbeat-table-wrap">
+          <table class="heartbeat-table">
+            <thead>
+              <tr><th>Node</th><th>Battery</th><th>Interval</th><th>Heartbeat</th></tr>
+            </thead>
+            <tbody id="heartbeat-rows"></tbody>
+          </table>
+        </div>
+      </div>
     </aside>
   </div>
 
@@ -775,7 +971,6 @@
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-    // --- Initial City Nodes & Edges ---
     const BASE_NODES = [
       { id: 'Core', label: 'Core', zone: 'core', x: 0, z: -12, h: 8.5, crit: 1.0, bat: 1.0 },
       { id: 'Node 1', label: 'Hospital', zone: 'critical', x: -13, z: -2, h: 7.0, crit: 1.0, bat: 0.92 },
@@ -784,11 +979,11 @@
     ];
 
     const BASE_EDGES = [
-      { from: 'Core', to: 'Node 1', weight: 5.0, dist: 12, lat: 10 },
-      { from: 'Core', to: 'Node 2', weight: 7.5, dist: 8, lat: 7 },
-      { from: 'Core', to: 'Node 3', weight: 3.0, dist: 28, lat: 16 },
-      { from: 'Node 1', to: 'Node 3', weight: 2.0, dist: 14, lat: 4 },
-      { from: 'Node 2', to: 'Node 3', weight: 2.5, dist: 15, lat: 6 }
+      { from: 'Core', to: 'Node 1', weight: 5.0, dist: 12, lat: 10, prio: 0.9, util: 0.2 },
+      { from: 'Core', to: 'Node 2', weight: 7.5, dist: 8, lat: 7, prio: 0.7, util: 0.25 },
+      { from: 'Core', to: 'Node 3', weight: 3.0, dist: 28, lat: 16, prio: 0.6, util: 0.3 },
+      { from: 'Node 1', to: 'Node 3', weight: 2.0, dist: 14, lat: 4, prio: 0.75, util: 0.15 },
+      { from: 'Node 2', to: 'Node 3', weight: 2.5, dist: 15, lat: 6, prio: 0.65, util: 0.2 }
     ];
 
     const CRIT_SCENARIO_NODES = [
@@ -804,23 +999,23 @@
     ];
 
     const CRIT_SCENARIO_EDGES = [
-      { from: 'Node 2', to: 'Node 1', weight: 2.2, dist: 18, lat: 5 },
-      { from: 'Node 1', to: 'Core', weight: 5.8, dist: 19, lat: 13 },
-      { from: 'Node 1', to: 'Node 5', weight: 2.0, dist: 12, lat: 4 },
-      { from: 'Node 2', to: 'Node 5', weight: 3.6, dist: 14, lat: 9 },
-      { from: 'Node 2', to: 'Node 7', weight: 2.8, dist: 16, lat: 7 },
-      { from: 'Node 5', to: 'Node 8', weight: 2.3, dist: 10, lat: 5 },
-      { from: 'Node 8', to: 'Core', weight: 2.9, dist: 11, lat: 6 },
-      { from: 'Node 5', to: 'Node 6', weight: 2.6, dist: 12, lat: 7 },
-      { from: 'Node 7', to: 'Node 5', weight: 3.0, dist: 13, lat: 8 },
-      { from: 'Node 7', to: 'Node 6', weight: 2.1, dist: 13, lat: 5 },
-      { from: 'Node 6', to: 'Node 8', weight: 2.4, dist: 11, lat: 6 },
-      { from: 'Node 6', to: 'Core', weight: 3.1, dist: 20, lat: 9 },
-      { from: 'Node 7', to: 'Node 4', weight: 2.9, dist: 16, lat: 8 },
-      { from: 'Node 4', to: 'Node 3', weight: 2.7, dist: 18, lat: 7 },
-      { from: 'Node 4', to: 'Node 6', weight: 2.5, dist: 13, lat: 7 },
-      { from: 'Node 3', to: 'Core', weight: 5.2, dist: 18, lat: 11 },
-      { from: 'Node 3', to: 'Node 8', weight: 2.5, dist: 16, lat: 7 }
+      { from: 'Node 2', to: 'Node 1', weight: 2.2, dist: 18, lat: 5, prio: 0.9, util: 0.2 },
+      { from: 'Node 1', to: 'Core', weight: 5.8, dist: 19, lat: 13, prio: 0.95, util: 0.25 },
+      { from: 'Node 1', to: 'Node 5', weight: 2.0, dist: 12, lat: 4, prio: 0.8, util: 0.2 },
+      { from: 'Node 2', to: 'Node 5', weight: 3.6, dist: 14, lat: 9, prio: 0.7, util: 0.35 },
+      { from: 'Node 2', to: 'Node 7', weight: 2.8, dist: 16, lat: 7, prio: 0.65, util: 0.25 },
+      { from: 'Node 5', to: 'Node 8', weight: 2.3, dist: 10, lat: 5, prio: 0.75, util: 0.2 },
+      { from: 'Node 8', to: 'Core', weight: 2.9, dist: 11, lat: 6, prio: 0.85, util: 0.2 },
+      { from: 'Node 5', to: 'Node 6', weight: 2.6, dist: 12, lat: 7, prio: 0.55, util: 0.3 },
+      { from: 'Node 7', to: 'Node 5', weight: 3.0, dist: 13, lat: 8, prio: 0.6, util: 0.25 },
+      { from: 'Node 7', to: 'Node 6', weight: 2.1, dist: 13, lat: 5, prio: 0.5, util: 0.2 },
+      { from: 'Node 6', to: 'Node 8', weight: 2.4, dist: 11, lat: 6, prio: 0.65, util: 0.3 },
+      { from: 'Node 6', to: 'Core', weight: 3.1, dist: 20, lat: 9, prio: 0.7, util: 0.35 },
+      { from: 'Node 7', to: 'Node 4', weight: 2.9, dist: 16, lat: 8, prio: 0.6, util: 0.25 },
+      { from: 'Node 4', to: 'Node 3', weight: 2.7, dist: 18, lat: 7, prio: 0.65, util: 0.2 },
+      { from: 'Node 4', to: 'Node 6', weight: 2.5, dist: 13, lat: 7, prio: 0.55, util: 0.25 },
+      { from: 'Node 3', to: 'Core', weight: 5.2, dist: 18, lat: 11, prio: 0.8, util: 0.25 },
+      { from: 'Node 3', to: 'Node 8', weight: 2.5, dist: 16, lat: 7, prio: 0.65, util: 0.2 }
     ];
 
     let nodes = structuredClone(BASE_NODES);
@@ -835,7 +1030,6 @@
     let critZonesActive = false;
     let inspectedEdge = null;
 
-    // --- Three.js Scene ---
     const pane = document.getElementById('scene-pane');
     const labelsLayer = document.getElementById('labels-layer');
     const scene = new THREE.Scene();
@@ -862,7 +1056,6 @@
     controls.maxDistance = 85;
     controls.target.set(0, 1.5, 0);
 
-    // Lighting: Hemisphere + Soft-Shadow Key Directional + Cool Rim Light
     const hemi = new THREE.HemisphereLight(0x93c5fd, 0x0b1120, 0.72);
     scene.add(hemi);
 
@@ -885,7 +1078,6 @@
     rimLight.position.set(-26, 18, -24);
     scene.add(rimLight);
 
-    // City Ground Plane & Subtle Grid
     const groundGeo = new THREE.PlaneGeometry(160, 160);
     const groundMat = new THREE.MeshStandardMaterial({ color: 0x070c18, roughness: 0.94, metalness: 0.08 });
     const ground = new THREE.Mesh(groundGeo, groundMat);
@@ -899,7 +1091,6 @@
     grid.material.transparent = true;
     scene.add(grid);
 
-    // Subtle Perimeter Skyline Context (Non-interactive ambient blocks)
     const skylineGroup = new THREE.Group();
     const skylineMat = new THREE.MeshStandardMaterial({ color: 0x0b1324, roughness: 0.78, metalness: 0.2 });
     const skylineWindowMat = new THREE.MeshBasicMaterial({ color: 0x1e3a5f });
@@ -920,7 +1111,6 @@
     }
     scene.add(skylineGroup);
 
-    // Clean Roads with Curbs & Dashed Lane Markings
     const roadGroup = new THREE.Group();
     const asphaltMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.88, metalness: 0.1 });
     const curbMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
@@ -965,7 +1155,6 @@
     }
     scene.add(roadGroup);
 
-    // Stylized Moving Cars on Horizontal & Vertical Lanes
     const cars = [];
     function createCar(bodyColor) {
       const g = new THREE.Group();
@@ -1022,7 +1211,6 @@
       cars.push({ ...cfg, mesh });
     }
 
-    // Animated Packets along Active Route
     const packets = [];
     for (let i = 0; i < 4; i++) {
       const pGroup = new THREE.Group();
@@ -1041,7 +1229,6 @@
       packets.push({ mesh: pGroup, halo, offset: i / 4 });
     }
 
-    // Selection Ground Ring
     const selectRing = new THREE.Mesh(
       new THREE.RingGeometry(2.65, 3.05, 40),
       new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
@@ -1105,7 +1292,6 @@
         emissiveIntensity: 0.28
       });
 
-      // Architectural Plaza Plinth
       const plinth = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.28, 4.4), trimMat);
       plinth.position.y = 0.14;
       plinth.castShadow = true;
@@ -1113,7 +1299,6 @@
       group.add(plinth);
 
       if (n.zone === 'core') {
-        // Core Command Spire: Tiered octagonal-feel tower + glowing ring + spire
         const base = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.2, n.h * 0.55, 8), primaryMat);
         base.position.y = 0.28 + (n.h * 0.55) / 2;
         base.castShadow = true;
@@ -1134,7 +1319,6 @@
         spire.position.y = n.h + 0.6;
         group.add(spire);
       } else if (n.zone === 'critical') {
-        // Hospital / Clinic: Stepped medical complex + rooftop medical cross
         const mainWing = new THREE.Mesh(new THREE.BoxGeometry(3.7, n.h * 0.78, 2.7), primaryMat);
         mainWing.position.y = 0.28 + (n.h * 0.78) / 2;
         mainWing.castShadow = true;
@@ -1147,14 +1331,12 @@
         crossWing.receiveShadow = true;
         group.add(crossWing);
 
-        // Glowing window bands
         for (let wy = 1.6; wy < n.h * 0.75; wy += 1.5) {
           const band = new THREE.Mesh(new THREE.BoxGeometry(3.76, 0.22, 2.76), glassMat);
           band.position.y = wy;
           group.add(band);
         }
 
-        // Medical Cross on Roof
         const crossMat = new THREE.MeshStandardMaterial({
           color: 0xfef2f2,
           emissive: 0xef4444,
@@ -1167,7 +1349,6 @@
         c2.position.y = roofY;
         group.add(c1, c2);
       } else if (n.zone === 'school') {
-        // School / Campus: Multi-wing academic block + warm roof atrium
         const blockL = new THREE.Mesh(new THREE.BoxGeometry(1.5, n.h * 0.85, 3.5), primaryMat);
         blockL.position.set(-1.05, 0.28 + (n.h * 0.85) / 2, 0);
         blockL.castShadow = true;
@@ -1189,7 +1370,6 @@
         crown.position.y = 0.28 + n.h * 0.85 + 0.14;
         group.add(crown);
       } else {
-        // Relay / Hub: Armored comms base + lattice mast + transceiver ring
         const base = new THREE.Mesh(new THREE.BoxGeometry(2.9, n.h * 0.48, 2.9), primaryMat);
         base.position.y = 0.28 + (n.h * 0.48) / 2;
         base.castShadow = true;
@@ -1207,7 +1387,6 @@
         group.add(dishRing);
       }
 
-      // Failure Alert Base Ring (hidden unless failed)
       const failRing = new THREE.Mesh(
         new THREE.RingGeometry(2.35, 2.65, 32),
         new THREE.MeshBasicMaterial({ color: 0xef4444, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
@@ -1217,7 +1396,6 @@
       failRing.visible = false;
       group.add(failRing);
 
-      // Criticality Zone Ground Aura (Red / Orange / Green)
       const tier = criticalityTier(n);
       const critDisc = new THREE.Mesh(
         new THREE.CircleGeometry(3.55, 36),
@@ -1270,6 +1448,10 @@
     }
 
     function rebuildVisuals() {
+      const currentEdgeKeys = new Set(edges.map(edge => heartbeatLinkKey(edge.from, edge.to)));
+      for (const key of heartbeatState.failedLinks) {
+        if (!currentEdgeKeys.has(key)) heartbeatState.failedLinks.delete(key);
+      }
       while (meshGroup.children.length) meshGroup.remove(meshGroup.children[0]);
       while (edgeGroup.children.length) edgeGroup.remove(edgeGroup.children[0]);
       labelsLayer.innerHTML = '';
@@ -1341,14 +1523,14 @@
       }
 
       refreshHighlight();
+      if (heartbeatState.results.size) invalidateHeartbeatResults('Topology changed');
+      refreshHeartbeatPanel();
     }
 
-    // --- Routing & Comparison ---
     function getEdge(a, b) {
       return edges.find(e => (e.from === a && e.to === b) || (e.from === b && e.to === a));
     }
 
-    // --- DAPR (custom_algo2.py) State & Engine ---
     const daprState = {
       baseWeights: [0.50, 0.30, 0.20],
       alpha: 0.50,
@@ -1364,6 +1546,22 @@
         recoveries: 0,
         failedAttempts: 0
       }
+    };
+
+    const heartbeatState = {
+      priorities: new Map(),
+      failedLinks: new Set(),
+      results: new Map(),
+      nextDue: new Map(),
+      elapsed: 0,
+      radioRange: 22,
+      tickSeconds: 1,
+      energyPerAttempt: 0.01,
+      attempts: 0,
+      tx: 0,
+      delivered: 0,
+      energyUsed: 0,
+      energySaved: 0
     };
 
     function resetDaprState() {
@@ -1495,7 +1693,7 @@
           if (comp.has(nv.id) || failedNodes.has(nv.id)) continue;
           const d = Math.hypot(nu.x - nv.x, nu.z - nv.z);
           if (d <= daprState.maxRadioRange) {
-            const cand = {
+            candidates.push({
               from: uId,
               to: nv.id,
               dist: Math.max(4, Math.round(d)),
@@ -1504,8 +1702,7 @@
               util: 0.22,
               prio: Math.max(reqPriority ?? 0.5, Math.min(nu.crit ?? 0.7, nv.crit ?? 0.7) + 0.1),
               synthetic: true
-            };
-            candidates.push(cand);
+            });
           }
         }
       }
@@ -1606,6 +1803,312 @@
         `Reroutes: ${m.reroutes} · New Links: ${m.newConnections} · Recoveries: ${m.recoveries} · Failed: ${m.failedAttempts}`;
     }
 
+    function heartbeatLinkKey(a, b) {
+      return [a, b].sort().join('|');
+    }
+
+    function heartbeatPriority(node) {
+      return heartbeatState.priorities.get(node.id) || (node.crit >= 0.8 ? 'Critical' : 'Standard');
+    }
+
+    function heartbeatInterval(node) {
+      const priorityScores = { Critical: 1, High: 0.8, Standard: 0.55, Low: 0.3, Bulk: 0.15 };
+      const battery = Math.max(0, Math.min(1, Number(node.bat) || 0));
+      const priority = priorityScores[heartbeatPriority(node)] || priorityScores.Standard;
+      const criticality = Math.max(0, Math.min(1, Number(node.crit) || 0));
+      const responsiveness = Math.max(0, Math.min(1, battery * 0.75 + priority * 0.2 + criticality * 0.05));
+      return 10 - responsiveness * 9;
+    }
+
+    function heartbeatProbe(sourceId, targetId) {
+      const nodeMap = new Map(nodes.map(node => [node.id, node]));
+      const source = nodeMap.get(sourceId);
+      const target = nodeMap.get(targetId);
+      if (!source || !target) return { path: [], reason: 'Unknown endpoint' };
+      if (failedNodes.has(sourceId) || failedNodes.has(targetId) ||
+          Number(source.bat) <= 0 || Number(target.bat) <= 0) {
+        return { path: [], reason: 'Endpoint failed or depleted' };
+      }
+      if (sourceId === targetId) return { path: [sourceId], reason: '' };
+
+      const adjacency = new Map(nodes.map(node => [node.id, []]));
+      const radioRange = Math.max(0, Number(heartbeatState.radioRange) || 0);
+      for (const edge of edges) {
+        if (failedNodes.has(edge.from) || failedNodes.has(edge.to) ||
+            heartbeatState.failedLinks.has(heartbeatLinkKey(edge.from, edge.to))) continue;
+        const from = nodeMap.get(edge.from);
+        const to = nodeMap.get(edge.to);
+        if (!from || !to || Number(from.bat) <= 0 || Number(to.bat) <= 0) continue;
+        const physicalDistance = Math.hypot((from.x || 0) - (to.x || 0), (from.z || 0) - (to.z || 0));
+        if (!Number.isFinite(physicalDistance) || physicalDistance > radioRange) continue;
+        adjacency.get(edge.from).push(edge.to);
+        adjacency.get(edge.to).push(edge.from);
+      }
+
+      const queue = [sourceId];
+      const previous = new Map([[sourceId, null]]);
+      for (let index = 0; index < queue.length; index++) {
+        const current = queue[index];
+        for (const next of adjacency.get(current) || []) {
+          if (previous.has(next)) continue;
+          previous.set(next, current);
+          if (next === targetId) {
+            const path = [];
+            let cursor = targetId;
+            while (cursor !== null) {
+              path.push(cursor);
+              cursor = previous.get(cursor);
+            }
+            return { path: path.reverse(), reason: '' };
+          }
+          queue.push(next);
+        }
+      }
+      return { path: [], reason: 'No active in-range route' };
+    }
+
+    function invalidateHeartbeatResults(reason) {
+      for (const [sourceId, result] of heartbeatState.results) {
+        result.path = [];
+        result.target = '';
+        result.status = `${reason} · retest`;
+        heartbeatState.results.set(sourceId, result);
+      }
+      heartbeatState.nextDue.clear();
+    }
+
+    function resetHeartbeatCounters() {
+      heartbeatState.results.clear();
+      heartbeatState.nextDue.clear();
+      heartbeatState.elapsed = 0;
+      heartbeatState.attempts = 0;
+      heartbeatState.tx = 0;
+      heartbeatState.delivered = 0;
+      heartbeatState.energyUsed = 0;
+      heartbeatState.energySaved = 0;
+    }
+
+    function heartbeatRecord(sourceId, targetId, result) {
+      const source = nodes.find(node => node.id === sourceId);
+      const state = heartbeatState.results.get(sourceId) || {
+        attempts: 0, delivered: 0, failed: 0, path: [], target: '', status: 'Not tested'
+      };
+      const success = result.path.length > 0;
+      const canTransmit = source && !failedNodes.has(sourceId) && Number(source.bat) > 0;
+      state.attempts++;
+      heartbeatState.attempts++;
+      state.target = targetId;
+      state.path = [...result.path];
+      state.status = success ? `Reachable · ${Math.max(0, result.path.length - 1)} hop(s)` : `Failed · ${result.reason}`;
+      if (success) {
+        state.delivered++;
+        heartbeatState.delivered++;
+      } else {
+        state.failed++;
+      }
+      if (canTransmit) {
+        heartbeatState.tx++;
+        heartbeatState.energyUsed += heartbeatState.energyPerAttempt;
+        heartbeatState.energySaved += Math.max(0, heartbeatInterval(source) - 1) * heartbeatState.energyPerAttempt;
+      }
+      if (source) heartbeatState.nextDue.set(sourceId, heartbeatState.elapsed + heartbeatInterval(source));
+      heartbeatState.results.set(sourceId, state);
+    }
+
+    function heartbeatSelection(allNodes) {
+      const sourceId = document.getElementById('heartbeat-source').value;
+      const targetId = document.getElementById('heartbeat-target').value;
+      if (allNodes) {
+        const defaultTarget = nodes.some(node => node.id === targetId) ? targetId : 'Core';
+        return nodes.filter(node => node.id !== defaultTarget).map(node => [node.id, defaultTarget]);
+      }
+      return sourceId && targetId ? [[sourceId, targetId]] : [];
+    }
+
+    function testHeartbeatReachability() {
+      const inspectAll = document.getElementById('heartbeat-inspect-all').checked;
+      const pairs = heartbeatSelection(inspectAll);
+      if (!pairs.length) {
+        document.getElementById('heartbeat-status').textContent = 'No valid source/target nodes are available.';
+        refreshHeartbeatPanel();
+        return;
+      }
+      for (const [sourceId, targetId] of pairs) {
+        heartbeatRecord(sourceId, targetId, heartbeatProbe(sourceId, targetId));
+      }
+      const successes = pairs.filter(([sourceId]) =>
+        heartbeatState.results.get(sourceId)?.path.length > 0).length;
+      document.getElementById('heartbeat-status').textContent =
+        inspectAll ? `Heartbeat inspection: ${successes}/${pairs.length} nodes reachable.` :
+          heartbeatState.results.get(pairs[0][0]).status;
+      refreshHeartbeatPanel();
+    }
+
+    function stepHeartbeatTick() {
+      const tickInput = Number(document.getElementById('heartbeat-tick').value);
+      heartbeatState.tickSeconds = Number.isFinite(tickInput) ? Math.min(10, Math.max(0.1, tickInput)) : 1;
+      heartbeatState.elapsed += heartbeatState.tickSeconds;
+      const inspectAll = document.getElementById('heartbeat-inspect-all').checked;
+      const pairs = heartbeatSelection(inspectAll);
+      for (const [sourceId, targetId] of pairs) {
+        const source = nodes.find(node => node.id === sourceId);
+        if (!source) continue;
+        const due = heartbeatState.nextDue.get(sourceId) ?? 0;
+        if (heartbeatState.elapsed + 1e-9 < due) continue;
+        heartbeatRecord(sourceId, targetId, heartbeatProbe(sourceId, targetId));
+      }
+      const status = inspectAll ? `Simulated tick at ${heartbeatState.elapsed.toFixed(1)}s · ${pairs.length} node(s) monitored.` :
+        (pairs.length ? (heartbeatState.results.get(pairs[0][0])?.status || 'Waiting for next heartbeat.') : 'No valid endpoints.');
+      document.getElementById('heartbeat-status').textContent = status;
+      refreshHeartbeatPanel();
+    }
+
+    function syncHeartbeatSelect(selectId, preferredId) {
+      const select = document.getElementById(selectId);
+      const previous = select.value;
+      select.replaceChildren();
+      for (const node of nodes) {
+        const option = document.createElement('option');
+        option.value = node.id;
+        option.textContent = node.label || node.id;
+        select.appendChild(option);
+      }
+      const next = nodes.some(node => node.id === previous) ? previous :
+        (nodes.some(node => node.id === preferredId) ? preferredId : (nodes[0]?.id || ''));
+      select.value = next;
+    }
+
+    function loadHeartbeatNodeSettings() {
+      const node = nodes.find(item => item.id === document.getElementById('heartbeat-node').value);
+      if (!node) return;
+      selectedNodeId = node.id;
+      const selectedNodeSelect = document.getElementById('sel-node');
+      if (selectedNodeSelect) selectedNodeSelect.value = node.id;
+      const battery = document.getElementById('heartbeat-battery');
+      battery.value = String(Math.round(Math.max(0, Math.min(1, Number(node.bat) || 0)) * 100));
+      document.getElementById('heartbeat-battery-label').textContent = `${battery.value}%`;
+      document.getElementById('heartbeat-priority').value = heartbeatPriority(node);
+      refreshHighlight();
+    }
+
+    function refreshHeartbeatPanel() {
+      const sourcePreferred = document.getElementById('sel-from')?.value;
+      const targetPreferred = document.getElementById('sel-to')?.value || 'Core';
+      syncHeartbeatSelect('heartbeat-source', sourcePreferred);
+      syncHeartbeatSelect('heartbeat-target', targetPreferred);
+      syncHeartbeatSelect('heartbeat-node', document.getElementById('sel-node')?.value || sourcePreferred);
+
+      const range = Number(document.getElementById('heartbeat-range').value);
+      heartbeatState.radioRange = Number.isFinite(range) ? Math.max(0, range) : 22;
+      const rows = document.getElementById('heartbeat-rows');
+      rows.replaceChildren();
+      for (const node of nodes) {
+        const result = heartbeatState.results.get(node.id);
+        const failed = failedNodes.has(node.id) || Number(node.bat) <= 0;
+        const interval = heartbeatInterval(node);
+        const row = document.createElement('tr');
+        const status = failed ? 'Failed' : (result?.status || 'Waiting');
+        row.classList.toggle('failed', failed || status.startsWith('Failed'));
+        row.classList.toggle('reachable', status.startsWith('Reachable'));
+        const cells = [
+          node.label || node.id,
+          `${Math.round(Math.max(0, Math.min(1, Number(node.bat) || 0)) * 100)}%`,
+          `${interval.toFixed(1)}s`,
+          status
+        ];
+        for (let index = 0; index < cells.length; index++) {
+          const cell = document.createElement('td');
+          cell.textContent = cells[index];
+          if (index === 2) {
+            const frequency = document.createElement('small');
+            frequency.textContent = `${(1 / interval).toFixed(2)} Hz`;
+            cell.appendChild(frequency);
+          }
+          row.appendChild(cell);
+        }
+        rows.appendChild(row);
+      }
+
+      const rate = heartbeatState.attempts ? (heartbeatState.delivered / heartbeatState.attempts) * 100 : 0;
+      const metrics = document.getElementById('heartbeat-metrics');
+      metrics.textContent = `Elapsed ${heartbeatState.elapsed.toFixed(1)}s · Attempts ${heartbeatState.attempts} · TX ${heartbeatState.tx} · OK ${heartbeatState.delivered} · Delivery ${rate.toFixed(1)}% · Used ${heartbeatState.energyUsed.toFixed(3)} · Saved ${heartbeatState.energySaved.toFixed(3)}`;
+      refreshHighlight();
+    }
+
+    function applyHeartbeatNodeSettings() {
+      const node = nodes.find(item => item.id === document.getElementById('heartbeat-node').value);
+      if (!node) {
+        document.getElementById('heartbeat-status').textContent = 'Select a node before applying settings.';
+        return;
+      }
+      node.bat = Number(document.getElementById('heartbeat-battery').value) / 100;
+      heartbeatState.priorities.set(node.id, document.getElementById('heartbeat-priority').value);
+      invalidateHeartbeatResults('Node settings changed');
+      runVisualStep();
+      document.getElementById('heartbeat-status').textContent =
+        `${node.label || node.id}: ${heartbeatPriority(node)} priority · ${heartbeatInterval(node).toFixed(1)}s interval.`;
+      refreshHeartbeatPanel();
+    }
+
+    function applyHeartbeatPreset(preset) {
+      if (!nodes.length) {
+        document.getElementById('heartbeat-status').textContent = 'Load or create nodes before applying a preset.';
+        return;
+      }
+      failedNodes.clear();
+      heartbeatState.failedLinks.clear();
+      if (preset === 'healthy') {
+        for (const node of nodes) {
+          node.bat = 0.95;
+          heartbeatState.priorities.set(node.id, node.crit >= 0.8 ? 'Critical' : 'High');
+        }
+        document.getElementById('heartbeat-status').textContent = 'Healthy high-power preset applied; all links restored.';
+      } else if (preset === 'save') {
+        for (const node of nodes) {
+          const isCoreOrCritical = node.id === 'Core' || node.crit >= 0.8;
+          node.bat = isCoreOrCritical ? 0.95 : 0.2;
+          heartbeatState.priorities.set(node.id, isCoreOrCritical ? 'Critical' : 'Low');
+        }
+        document.getElementById('heartbeat-status').textContent = 'Power-save preset applied; low-battery nodes use slower heartbeats.';
+      } else {
+        const hasLink = node => edges.some(edge => edge.from === node.id || edge.to === node.id);
+        const relay = nodes.find(node => node.zone === 'relay' && hasLink(node)) ||
+          nodes.find(node => node.id !== 'Core' && node.crit < 0.8 && hasLink(node));
+        if (!relay) {
+          document.getElementById('heartbeat-status').textContent = 'No relay node is available to fail.';
+          return;
+        }
+        failedNodes.add(relay.id);
+        heartbeatState.priorities.set(relay.id, 'Standard');
+        document.getElementById('heartbeat-status').textContent = `${relay.label || relay.id} failed; testing reachability over remaining links.`;
+      }
+      if (nodes.some(node => node.id === 'Core')) {
+        document.getElementById('heartbeat-target').value = 'Core';
+        document.getElementById('sel-to').value = 'Core';
+      }
+      document.getElementById('heartbeat-inspect-all').checked = true;
+      resetHeartbeatCounters();
+      loadHeartbeatNodeSettings();
+      runVisualStep();
+      testHeartbeatReachability();
+      refreshHeartbeatPanel();
+    }
+
+    function setHeartbeatView(showHeartbeat) {
+      const comparison = document.getElementById('comparison-view');
+      const heartbeat = document.getElementById('heartbeat-view');
+      const comparisonButton = document.getElementById('btn-view-comparison');
+      const heartbeatButton = document.getElementById('btn-view-heartbeat');
+      comparison.hidden = showHeartbeat;
+      heartbeat.hidden = !showHeartbeat;
+      comparisonButton.classList.toggle('active', !showHeartbeat);
+      heartbeatButton.classList.toggle('active', showHeartbeat);
+      comparisonButton.setAttribute('aria-selected', String(!showHeartbeat));
+      heartbeatButton.setAttribute('aria-selected', String(showHeartbeat));
+      document.getElementById('panel-title').textContent = showHeartbeat ? 'Heartbeat Monitor' : 'Algorithm Comparison';
+      if (showHeartbeat) refreshHeartbeatPanel();
+    }
+
     function computeRoute(algo, src, dst, traffic) {
       if (!src || !dst || failedNodes.has(src) || failedNodes.has(dst)) return [];
       if (src === dst) return [src];
@@ -1635,7 +2138,6 @@
           if (traffic === 'Bulk') return edge.weight * 1.2 + batPen * 1.4;
           return edge.weight * 0.85 + edge.lat * 0.4;
         }
-        // ACMRH
         const cMul = traffic === 'Critical' ? 2.0 : 1.0;
         return edge.weight * 0.7 + edge.lat * 0.45 + batPen - critGain * cMul;
       }
@@ -1689,6 +2191,17 @@
     function refreshHighlight() {
       const pathSet = new Set(lastPath);
       const pairSet = new Set();
+      const heartbeatNodeSet = new Set();
+      const heartbeatPairSet = new Set();
+      for (const result of heartbeatState.results.values()) {
+        if (!result.path || result.path.length < 1 || !result.status.startsWith('Reachable')) continue;
+        for (const nodeId of result.path) heartbeatNodeSet.add(nodeId);
+        for (let i = 0; i < result.path.length - 1; i++) {
+          heartbeatPairSet.add(`${result.path[i]}|${result.path[i + 1]}`);
+          heartbeatPairSet.add(`${result.path[i + 1]}|${result.path[i]}`);
+        }
+      }
+
       for (let i = 0; i < lastPath.length - 1; i++) {
         pairSet.add(`${lastPath[i]}|${lastPath[i + 1]}`);
         pairSet.add(`${lastPath[i + 1]}|${lastPath[i]}`);
@@ -1701,6 +2214,7 @@
 
         tag.classList.toggle('selected', n.id === selectedNodeId);
         tag.classList.toggle('active-route', pathSet.has(n.id) && !failedNodes.has(n.id));
+        tag.classList.toggle('heartbeat-route', heartbeatNodeSet.has(n.id) && !failedNodes.has(n.id));
         tag.classList.toggle('link-source', linkMode && n.id === linkSourceId);
 
         const tier = criticalityTier(n);
@@ -1717,7 +2231,7 @@
           vis.glassMat.emissive.setHex(0xef4444);
           vis.failRing.visible = true;
           tag.classList.add('failed');
-        } else if (pathSet.has(n.id)) {
+        } else if (pathSet.has(n.id) || heartbeatNodeSet.has(n.id)) {
           vis.primaryMat.color.setHex(vis.col);
           vis.primaryMat.emissive.setHex(0x38bdf8);
           vis.primaryMat.emissiveIntensity = 0.28;
@@ -1751,6 +2265,8 @@
       for (const ev of edgeVisuals) {
         const dead = failedNodes.has(ev.edge.from) || failedNodes.has(ev.edge.to);
         const active = pairSet.has(`${ev.edge.from}|${ev.edge.to}`);
+        const heartbeatActive = heartbeatPairSet.has(`${ev.edge.from}|${ev.edge.to}`);
+        const heartbeatFailed = heartbeatState.failedLinks.has(heartbeatLinkKey(ev.edge.from, ev.edge.to));
         const isInspected = inspectedEdge === ev.edge;
         const na = nodeMap.get(ev.edge.from);
         const nb = nodeMap.get(ev.edge.to);
@@ -1762,6 +2278,14 @@
           ev.mat.emissiveIntensity = 0.55;
           ev.mat.opacity = 0.72;
           ev.glowMesh.visible = false;
+        } else if (heartbeatFailed) {
+          ev.mat.color.setHex(0xf97316);
+          ev.mat.emissive.setHex(0xfb7185);
+          ev.mat.emissiveIntensity = 1.0;
+          ev.mat.opacity = 0.9;
+          ev.glowMat.color.setHex(0xf97316);
+          ev.glowMat.opacity = 0.4;
+          ev.glowMesh.visible = true;
         } else if (isInspected) {
           ev.mat.color.setHex(0xf8fafc);
           ev.mat.emissive.setHex(0xa78bfa);
@@ -1777,6 +2301,14 @@
           ev.mat.opacity = 1.0;
           ev.glowMat.color.setHex(0xf43f5e);
           ev.glowMat.opacity = 0.36;
+          ev.glowMesh.visible = true;
+        } else if (heartbeatActive) {
+          ev.mat.color.setHex(0x4ade80);
+          ev.mat.emissive.setHex(0x22c55e);
+          ev.mat.emissiveIntensity = 1.3;
+          ev.mat.opacity = 1.0;
+          ev.glowMat.color.setHex(0x4ade80);
+          ev.glowMat.opacity = 0.42;
           ev.glowMesh.visible = true;
         } else if (active) {
           ev.mat.color.setHex(0x67e8f9);
@@ -1880,9 +2412,9 @@
       const listEl = document.getElementById('terms-list');
       if (!valid.length) {
         listEl.innerHTML = `
-          <li>Lowest latency: CW-BPR, HLR, PAGD, ACMRH</li>
-          <li>Lowest edge weight: CW-BPR, HLR, PAGD, ACMRH</li>
-          <li>Shortest distance: CW-BPR, HLR, PAGD, ACMRH</li>
+          <li>Lowest latency: CW-BPR, HLR, PAGD, ACMRH, DAPR</li>
+          <li>Lowest edge weight: CW-BPR, HLR, PAGD, ACMRH, DAPR</li>
+          <li>Shortest distance: CW-BPR, HLR, PAGD, ACMRH, DAPR</li>
           <li>Traffic evaluated: ${traffic}</li>
         `;
       } else {
@@ -1916,6 +2448,7 @@
       }
       if (!ids.includes(selectedNodeId) && ids.length) selectedNodeId = ids[0];
       document.getElementById('sel-node').value = selectedNodeId;
+      refreshHeartbeatPanel();
     }
 
     function runVisualStep() {
@@ -1945,9 +2478,9 @@
       }
       refreshHighlight();
       updateComparison();
+      refreshHeartbeatPanel();
     }
 
-    // --- Button Handlers ---
     let extraCounter = 4;
     document.getElementById('btn-add-node').addEventListener('click', () => {
       extraCounter++;
@@ -1963,7 +2496,7 @@
         h: 6.5, crit: z === 'critical' ? 0.9 : 0.6, bat: 0.8
       });
       const anchor = nodes[0]?.id || 'Core';
-      edges.push({ from: id, to: anchor, weight: 3.5, dist: 15, lat: 8 });
+      edges.push({ from: id, to: anchor, weight: 3.5, dist: 15, lat: 8, prio: 0.65, util: 0.25 });
       syncDropdowns();
       rebuildVisuals();
       updateComparison();
@@ -2009,6 +2542,7 @@
       inspectedEdge.dist = Number(dist.toFixed(1));
       document.getElementById('status-msg').textContent =
         `Updated edge ${inspectedEdge.from} ↔ ${inspectedEdge.to} (wt ${inspectedEdge.weight}, lat ${inspectedEdge.lat}, dist ${inspectedEdge.dist}).`;
+      invalidateHeartbeatResults('Link metrics changed');
       runVisualStep();
     });
 
@@ -2059,12 +2593,17 @@
       edges = [];
       failedNodes.clear();
       lastPath = [];
+      heartbeatState.priorities.clear();
+      heartbeatState.failedLinks.clear();
+      resetHeartbeatCounters();
       extraCounter = 0;
       linkSourceId = null;
       closeEdgeInspector();
       resetDaprState();
       syncDropdowns();
+      loadHeartbeatNodeSettings();
       rebuildVisuals();
+      document.getElementById('heartbeat-status').textContent = 'Canvas cleared; add nodes to test heartbeat reachability.';
       document.getElementById('status-msg').textContent = 'Choose a route and run a visual step.';
       updateComparison();
     });
@@ -2074,6 +2613,9 @@
       edges = structuredClone(CRIT_SCENARIO_EDGES);
       failedNodes.clear();
       rerouteCount = 0;
+      heartbeatState.priorities.clear();
+      heartbeatState.failedLinks.clear();
+      resetHeartbeatCounters();
       extraCounter = 8;
       linkSourceId = null;
       closeEdgeInspector();
@@ -2081,15 +2623,19 @@
       critZonesActive = true;
       document.getElementById('btn-crit-zones').classList.add('btn-crit-active');
       syncDropdowns();
+      loadHeartbeatNodeSettings();
       document.getElementById('sel-from').value = 'Node 2';
       document.getElementById('sel-to').value = 'Core';
+      document.getElementById('heartbeat-source').value = 'Node 2';
+      document.getElementById('heartbeat-target').value = 'Core';
       document.getElementById('sel-traffic').value = 'Critical';
       rebuildVisuals();
       runVisualStep();
+      document.getElementById('heartbeat-status').textContent = 'Criticality scenario loaded; test heartbeat reachability.';
       document.getElementById('status-msg').textContent =
         `Criticality Scenario loaded (${lastAlgo}): ${lastPath.join(' → ')} · Try failing Node 1 or Node 5 to test rerouting.`;
     });
-    
+
     let fluctuateToggle = false;
     document.getElementById('btn-dapr-fluctuate').addEventListener('click', () => {
       fluctuateToggle = !fluctuateToggle;
@@ -2097,7 +2643,6 @@
       if (lastPath.length >= 2) {
         const e = getEdge(lastPath[0], lastPath[1]);
         if (e) {
-          // Small fluctuation (~6%) triggers hysteresis hold; spike (+85%) triggers adaptive reroute
           const factor = fluctuateToggle ? 1.06 : 1.85;
           e.lat = Math.max(2, Math.round(e.lat * factor));
           e.util = THREE.MathUtils.clamp((e.util ?? 0.3) * factor, 0.1, 1.15);
@@ -2110,7 +2655,6 @@
       document.getElementById('sel-algo').value = 'DAPR';
       nodes = nodes.filter(n => n.id !== 'Node 9');
       edges = edges.filter(e => e.from !== 'Node 9' && e.to !== 'Node 9');
-      // Place Node 9 isolated within maxRadioRange (<= 22) of Hub 7 / Relay 6 / Campus
       nodes.push({
         id: 'Node 9', label: 'Clinic', zone: 'critical',
         x: 9, z: 18, h: 6.4, crit: 0.90, bat: 0.85
@@ -2126,7 +2670,6 @@
       document.getElementById('sel-algo').value = 'DAPR';
       nodes = nodes.filter(n => n.id !== 'Node 9');
       edges = edges.filter(e => e.from !== 'Node 9' && e.to !== 'Node 9');
-      // Place Node 9 out of radio range (> 22 units from active nodes)
       nodes.push({
         id: 'Node 9', label: 'Relay', zone: 'relay',
         x: 26, z: 22, h: 6.2, crit: 0.55, bat: 0.80
@@ -2142,6 +2685,8 @@
 
     document.getElementById('sel-node').addEventListener('change', (e) => {
       selectedNodeId = e.target.value;
+      document.getElementById('heartbeat-node').value = e.target.value;
+      loadHeartbeatNodeSettings();
       refreshHighlight();
     });
 
@@ -2150,6 +2695,7 @@
       if (!target) return;
       if (failedNodes.has(target)) failedNodes.delete(target);
       else failedNodes.add(target);
+      invalidateHeartbeatResults('Network failure state changed');
       runVisualStep();
     });
 
@@ -2161,6 +2707,7 @@
       else failedNodes.add(pick);
       selectedNodeId = pick;
       document.getElementById('sel-node').value = pick;
+      invalidateHeartbeatResults('Network failure state changed');
       runVisualStep();
     });
 
@@ -2169,20 +2716,109 @@
       edges = structuredClone(BASE_EDGES);
       failedNodes.clear();
       lastPath = [];
+      heartbeatState.priorities.clear();
+      heartbeatState.failedLinks.clear();
+      resetHeartbeatCounters();
       rerouteCount = 0;
       extraCounter = 3;
       linkSourceId = null;
       closeEdgeInspector();
       resetDaprState();
       syncDropdowns();
+      loadHeartbeatNodeSettings();
       document.getElementById('sel-from').value = 'Core';
       document.getElementById('sel-to').value = 'Core';
+      document.getElementById('heartbeat-source').value = 'Core';
+      document.getElementById('heartbeat-target').value = 'Core';
       rebuildVisuals();
+      document.getElementById('heartbeat-status').textContent = 'Test the baseline graph or apply a heartbeat preset.';
       document.getElementById('status-msg').textContent = 'Choose a route and run a visual step.';
       updateComparison();
     });
 
     document.getElementById('btn-refresh').addEventListener('click', updateComparison);
+    document.getElementById('btn-view-comparison').addEventListener('click', () => setHeartbeatView(false));
+    document.getElementById('btn-view-heartbeat').addEventListener('click', () => setHeartbeatView(true));
+    document.getElementById('btn-heartbeat-test').addEventListener('click', testHeartbeatReachability);
+    document.getElementById('btn-heartbeat-step').addEventListener('click', stepHeartbeatTick);
+    document.getElementById('btn-heartbeat-simulate').addEventListener('click', () => {
+      for (let tick = 0; tick < 10; tick++) stepHeartbeatTick();
+    });
+    document.getElementById('btn-heartbeat-apply').addEventListener('click', applyHeartbeatNodeSettings);
+    document.getElementById('heartbeat-battery').addEventListener('input', event => {
+      document.getElementById('heartbeat-battery-label').textContent = `${event.target.value}%`;
+    });
+    document.getElementById('heartbeat-node').addEventListener('change', loadHeartbeatNodeSettings);
+    document.getElementById('heartbeat-source').addEventListener('change', () => {
+      document.getElementById('sel-from').value = document.getElementById('heartbeat-source').value;
+      invalidateHeartbeatResults('Heartbeat endpoints changed');
+      refreshHeartbeatPanel();
+      refreshHighlight();
+      updateComparison();
+    });
+    document.getElementById('heartbeat-target').addEventListener('change', () => {
+      document.getElementById('sel-to').value = document.getElementById('heartbeat-target').value;
+      invalidateHeartbeatResults('Heartbeat endpoints changed');
+      refreshHeartbeatPanel();
+      refreshHighlight();
+      updateComparison();
+    });
+    document.getElementById('heartbeat-range').addEventListener('change', () => {
+      invalidateHeartbeatResults('Radio range changed');
+      refreshHeartbeatPanel();
+    });
+    document.getElementById('heartbeat-tick').addEventListener('change', () => {
+      const value = Number(document.getElementById('heartbeat-tick').value);
+      heartbeatState.tickSeconds = Number.isFinite(value) ? Math.min(10, Math.max(0.1, value)) : 1;
+    });
+    document.getElementById('heartbeat-inspect-all').addEventListener('change', () => {
+      document.getElementById('heartbeat-status').textContent =
+        document.getElementById('heartbeat-inspect-all').checked ? 'Inspecting each active node against the selected target.' :
+          'Choose source and target to test heartbeat reachability.';
+    });
+    document.getElementById('btn-heartbeat-fail').addEventListener('click', () => {
+      const target = document.getElementById('heartbeat-node').value;
+      if (!target) return;
+      failedNodes.add(target);
+      invalidateHeartbeatResults('Node failed');
+      runVisualStep();
+      document.getElementById('heartbeat-status').textContent = `${target} failed; heartbeat reachability updated.`;
+      refreshHeartbeatPanel();
+    });
+    document.getElementById('btn-heartbeat-restore').addEventListener('click', () => {
+      const target = document.getElementById('heartbeat-node').value;
+      if (!target) return;
+      failedNodes.delete(target);
+      invalidateHeartbeatResults('Node restored');
+      runVisualStep();
+      document.getElementById('heartbeat-status').textContent = `${target} restored; test reachability to verify links.`;
+      refreshHeartbeatPanel();
+    });
+    document.getElementById('btn-heartbeat-fail-link').addEventListener('click', () => {
+      if (!inspectedEdge) {
+        document.getElementById('heartbeat-status').textContent = 'Select a link on the graph first, then fail it here.';
+        return;
+      }
+      const key = heartbeatLinkKey(inspectedEdge.from, inspectedEdge.to);
+      const linkAction = heartbeatState.failedLinks.has(key) ? 'restored' : 'failed';
+      if (heartbeatState.failedLinks.has(key)) {
+        heartbeatState.failedLinks.delete(key);
+      } else {
+        heartbeatState.failedLinks.add(key);
+      }
+      invalidateHeartbeatResults('Heartbeat link state changed');
+      testHeartbeatReachability();
+      document.getElementById('heartbeat-status').textContent =
+        `Link ${inspectedEdge.from} ↔ ${inspectedEdge.to} ${linkAction}; ${document.getElementById('heartbeat-status').textContent}`;
+    });
+    document.getElementById('btn-heartbeat-reconnect').addEventListener('click', () => {
+      heartbeatState.failedLinks.clear();
+      invalidateHeartbeatResults('Heartbeat links restored');
+      testHeartbeatReachability();
+    });
+    document.getElementById('btn-heartbeat-preset-healthy').addEventListener('click', () => applyHeartbeatPreset('healthy'));
+    document.getElementById('btn-heartbeat-preset-save').addEventListener('click', () => applyHeartbeatPreset('save'));
+    document.getElementById('btn-heartbeat-preset-failure').addEventListener('click', () => applyHeartbeatPreset('failure'));
     document.getElementById('btn-min').addEventListener('click', (e) => {
       const panel = document.getElementById('comp-panel');
       panel.classList.toggle('collapsed');
@@ -2191,12 +2827,15 @@
 
     for (const id of ['sel-from', 'sel-to', 'sel-traffic']) {
       document.getElementById(id).addEventListener('change', () => {
+        if (id === 'sel-from') document.getElementById('heartbeat-source').value = document.getElementById('sel-from').value;
+        if (id === 'sel-to') document.getElementById('heartbeat-target').value = document.getElementById('sel-to').value;
+        if (id !== 'sel-traffic') invalidateHeartbeatResults('Network endpoints changed');
         refreshHighlight();
         updateComparison();
+        refreshHeartbeatPanel();
       });
     }
 
-    // --- Raycaster for Selecting & Dragging Buildings ---
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
@@ -2223,7 +2862,6 @@
       if (hit) {
         const nodeId = hit.object.userData.nodeId;
         if (linkMode) {
-          // Lock OrbitControls during building click in Link Mode so camera never spins
           linkPointerLock = true;
           controls.enabled = false;
           return;
@@ -2236,6 +2874,8 @@
           pane.classList.add('dragging-node');
           selectedNodeId = nodeId;
           document.getElementById('sel-node').value = nodeId;
+          document.getElementById('heartbeat-node').value = nodeId;
+          loadHeartbeatNodeSettings();
           refreshHighlight();
         }
       }
@@ -2270,6 +2910,8 @@
         draggingNode = null;
         controls.enabled = true;
         pane.classList.remove('dragging-node');
+        invalidateHeartbeatResults('Node positions changed');
+        refreshHeartbeatPanel();
         return;
       }
       const moved = Math.hypot(ev.clientX - pointerDownPos.x, ev.clientY - pointerDownPos.y);
@@ -2285,6 +2927,8 @@
               linkSourceId = clickedId;
               selectedNodeId = clickedId;
               document.getElementById('sel-node').value = clickedId;
+              document.getElementById('heartbeat-node').value = clickedId;
+              loadHeartbeatNodeSettings();
               document.getElementById('status-msg').textContent =
                 `Link Mode: Source "${clickedId}" selected — click target building to connect.`;
               refreshHighlight();
@@ -2306,7 +2950,7 @@
                 const dist = Math.max(4, Math.round(rawDist));
                 const lat = Math.max(2, Math.round(dist * 0.45));
                 const weight = Number((dist * 0.22).toFixed(1));
-                const newEdge = { from: linkSourceId, to: clickedId, weight, dist, lat };
+                const newEdge = { from: linkSourceId, to: clickedId, weight, dist, lat, prio: 0.65, util: 0.22 };
                 edges.push(newEdge);
                 rebuildVisuals();
                 updateComparison();
@@ -2321,11 +2965,12 @@
           }
           selectedNodeId = clickedId;
           document.getElementById('sel-node').value = selectedNodeId;
+          document.getElementById('heartbeat-node').value = selectedNodeId;
+          loadHeartbeatNodeSettings();
           refreshHighlight();
           return;
         }
 
-        // Check if an edge was clicked to inspect/edit values
         const edgeHits = raycaster.intersectObjects(edgeGroup.children, false);
         const edgeHit = edgeHits.find(h => h.object.userData.edge);
         if (edgeHit) {
@@ -2334,7 +2979,6 @@
       }
     });
 
-    // --- Animation Loop ---
     const clock = new THREE.Clock();
     const projVec = new THREE.Vector3();
     let totalTime = 0;
@@ -2344,7 +2988,6 @@
       const dt = Math.min(clock.getDelta(), 0.05);
       totalTime += dt;
 
-      // Move cars smoothly along city roads
       for (const c of cars) {
         if (c.axis === 'x') {
           c.mesh.position.x += c.dir * c.speed * dt;
@@ -2357,13 +3000,11 @@
         }
       }
 
-      // Pulse selection ring
       if (selectRing.visible) {
         const s = 1 + Math.sin(totalTime * 4) * 0.05;
         selectRing.scale.set(s, s, 1);
       }
 
-      // Pulse failed nodes & links with red alert state
       const failPulse = 0.5 + 0.5 * Math.sin(totalTime * 6.5);
       for (const id of failedNodes) {
         const vis = nodeVisuals.get(id);
@@ -2380,8 +3021,20 @@
           ev.mat.emissiveIntensity = 0.25 + failPulse * 0.65;
         }
       }
+      const heartbeatPairs = new Set();
+      for (const result of heartbeatState.results.values()) {
+        if (!result.path || !result.status.startsWith('Reachable')) continue;
+        for (let i = 0; i < result.path.length - 1; i++) {
+          heartbeatPairs.add(`${result.path[i]}|${result.path[i + 1]}`);
+          heartbeatPairs.add(`${result.path[i + 1]}|${result.path[i]}`);
+        }
+      }
+      for (const ev of edgeVisuals) {
+        if (heartbeatPairs.has(`${ev.edge.from}|${ev.edge.to}`) && ev.glowMesh.visible) {
+          ev.glowMat.opacity = 0.18 + (0.28 * (0.5 + 0.5 * Math.sin(totalTime * 6)));
+        }
+      }
 
-      // Animate packets along active route
       if (lastPath.length >= 2) {
         const segs = lastPath.length - 1;
         for (const p of packets) {
@@ -2405,7 +3058,6 @@
         for (const p of packets) p.mesh.visible = false;
       }
 
-      // Project building labels into HUD layer
       for (const n of nodes) {
         const tag = labelEls.get(n.id);
         if (!tag) continue;

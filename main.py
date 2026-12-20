@@ -9,7 +9,9 @@ from algo1 import Algorithm as Algorithm1
 from algo2 import Algorithm as Algorithm2
 from algo3 import Algorithm as Algorithm3
 from custom_algo1 import Algorithm as Algorithm4
-from custom_algo2 import Algorithm as HeartbeatReachabilityAlgorithm
+from custom_algo2 import Algorithm as DAPRAlgorithm
+
+HeartbeatReachabilityAlgorithm = DAPRAlgorithm
 
 
 class InteractiveNetworkGraph:
@@ -112,7 +114,7 @@ class InteractiveNetworkGraph:
 
     demo_btn = tk.Button(
         toolbar,
-        text="Load Algo Compare Demo",
+        text="Preset 1",
         command=self.load_algo_compare_demo,
         bg="#0F766E",
         fg="#FFFFFF",
@@ -125,6 +127,36 @@ class InteractiveNetworkGraph:
         cursor="hand2",
     )
     demo_btn.pack(side=tk.LEFT, padx=5)
+
+    tk.Button(
+        toolbar,
+        text="Preset 2",
+        command=self.load_dapr_failure_preset,
+        bg="#B45309",
+        fg="#FFFFFF",
+        activebackground="#92400E",
+        activeforeground="#FFFFFF",
+        font=("Segoe UI", 9, "bold"),
+        relief=tk.FLAT,
+        padx=10,
+        pady=6,
+        cursor="hand2",
+    ).pack(side=tk.LEFT, padx=5)
+
+    tk.Button(
+        toolbar,
+        text="Preset 3",
+        command=self.load_traffic_comparison_preset,
+        bg="#7C3AED",
+        fg="#FFFFFF",
+        activebackground="#6D28D9",
+        activeforeground="#FFFFFF",
+        font=("Segoe UI", 9, "bold"),
+        relief=tk.FLAT,
+        padx=10,
+        pady=6,
+        cursor="hand2",
+    ).pack(side=tk.LEFT, padx=5)
 
     # Quick controls legend
     help_text = (
@@ -150,7 +182,8 @@ class InteractiveNetworkGraph:
     self.traffic_class_var = tk.StringVar(value="Node Default")
 
     self._runner_combobox(runner, "Algorithm", self.algorithm_var, (
-        "Algo 1 - CW-BPR", "Algo 2 - HLR", "Algo 3 - PAGD", "Algo 4 - ACMRH"
+        "Algo 1 - CW-BPR", "Algo 2 - HLR", "Algo 3 - PAGD", "Algo 4 - ACMRH",
+        "Algo 5 - DAPR",
     ), width=13)
     self.source_combo = self._runner_combobox(runner, "From", self.source_var, (), width=9)
     self.destination_combo = self._runner_combobox(
@@ -496,7 +529,7 @@ class InteractiveNetworkGraph:
     self.comparison_endpoints_label.pack(fill=tk.X, pady=(0, 4))
 
     self.comparison_chart = tk.Canvas(
-        self.comparison_panel, height=350, bg="#0B1220",
+        self.comparison_panel, height=420, bg="#0B1220",
         highlightthickness=1, highlightbackground="#263244",
     )
     self.comparison_chart.pack(fill=tk.X, pady=(0, 7))
@@ -684,6 +717,107 @@ class InteractiveNetworkGraph:
     )
     self._invalidate_heartbeat_status("Demo topology loaded")
     self._refresh_comparison()
+    self._refresh_heartbeat_table()
+
+  def load_dapr_failure_preset(self):
+    self.algorithm_var.set("Algo 5 - DAPR")
+    self.load_algo_compare_demo()
+    self._configure_critical_comparison_topology()
+    self.selected_node_var.set("Node 4")
+    self._visual_algorithm = None
+    self._visual_signature = None
+    self.run_visual_step()
+
+    failed_node = "Node 4"
+    algorithm = self._ensure_visual_algorithm()[0]
+    if algorithm is None or failed_node not in self.nodes:
+      self.status_var.set("Preset 2 could not initialize its DAPR failure topology.")
+      return
+
+    self._failed_nodes.add(failed_node)
+    algorithm.handle_failure(node=failed_node)
+    blocked_backups = (("Node 7", "Node 5"), ("Node 7", "Node 6"))
+    for left, right in blocked_backups:
+      if not any(
+          {edge.get("u"), edge.get("v")} == {left, right}
+          for edge in self.edges
+      ):
+        continue
+      link = frozenset((left, right))
+      self._failed_links.add(link)
+      algorithm.handle_failure(link=tuple(link))
+
+    self._invalidate_heartbeat_status("Preset 2 failures injected")
+    self.run_visual_step()
+    if self._active_path:
+      route_text = " → ".join(map(str, self._active_path))
+      self.status_var.set(
+          f"Preset 2: failed {failed_node} and its backup links; "
+          f"DAPR recovered route {route_text}."
+      )
+    else:
+      self.status_var.set(
+          f"Preset 2: failed {failed_node} and its backup links; "
+          "DAPR found no feasible recovery route."
+      )
+    self._refresh_comparison()
+    self._refresh_heartbeat_table()
+
+  def _configure_critical_comparison_topology(self):
+    self.source_var.set("Node 7")
+    self.destination_var.set("Core")
+    self.traffic_class_var.set("Critical")
+    self.selected_node_var.set("Node 7")
+
+    priority_scale = max(
+        [1.0] + [
+            self._dapr_priority_value(
+                self._clean_edge_params(edge.get("params", {})).get("priority", 0.0)
+            )
+            for edge in self.edges
+        ]
+    )
+    high_priority_links = {
+        frozenset(("Node 7", "Node 4")),
+        frozenset(("Node 4", "Node 1")),
+        frozenset(("Node 1", "Core")),
+        frozenset(("Node 7", "Node 5")),
+        frozenset(("Node 5", "Node 2")),
+        frozenset(("Node 2", "Core")),
+    }
+    for edge in self.edges:
+      params = edge.get("params")
+      if not isinstance(params, dict):
+        params = {}
+        edge["params"] = params
+      if "priority" not in params:
+        link = frozenset((str(edge.get("u")), str(edge.get("v"))))
+        params["priority"] = (
+            priority_scale if link in high_priority_links else priority_scale * 0.25
+        )
+
+    node_id = "Node 7"
+    if node_id in self.nodes:
+      profile = {
+          "priority": "Critical",
+          "traffic_class": "Critical",
+          "criticality": 0.9,
+      }
+      self.nodes[node_id].setdefault("attributes", {}).update(profile)
+      self._demo_attribute_overrides.setdefault(node_id, {}).update(profile)
+    self._visual_algorithm = None
+    self._visual_signature = None
+
+  def load_traffic_comparison_preset(self):
+    self.algorithm_var.set("Algo 5 - DAPR")
+    self.load_algo_compare_demo()
+    self._configure_critical_comparison_topology()
+    self.run_visual_step()
+    self._refresh_comparison()
+    self.status_var.set(
+        "Preset 3: Critical traffic and high-priority links configured; "
+        "comparison refreshed for all five algorithms."
+    )
     self._refresh_heartbeat_table()
 
   def _refresh_runner_controls(self):
@@ -1328,8 +1462,15 @@ class InteractiveNetworkGraph:
     self._invalidate_heartbeat_status("Node settings changed")
     self._visual_algorithm = None
     self._visual_signature = None
-    algorithm, source, _ = self._ensure_visual_algorithm()
-    route = algorithm.route(source) if algorithm is not None and source is not None else None
+    algorithm, source, destination = self._ensure_visual_algorithm()
+    packet, traffic_class = self._selected_packet(source) if source is not None else (None, None)
+    route = (
+        self._route_algorithm(
+            algorithm, source, destination, packet, traffic_class, self.edges,
+            sync_recovered=True,
+        )
+        if algorithm is not None and source is not None else None
+    )
     self._draw_visual_state(route)
     self._refresh_runner_metrics(route)
     battery_value = self._comparison_number(
@@ -1414,8 +1555,15 @@ class InteractiveNetworkGraph:
     self._invalidate_heartbeat_status("Preset applied")
     self._visual_algorithm = None
     self._visual_signature = None
-    algorithm, source, _ = self._ensure_visual_algorithm()
-    route = algorithm.route(source) if algorithm is not None and source is not None else None
+    algorithm, source, destination = self._ensure_visual_algorithm()
+    packet, traffic_class = self._selected_packet(source) if source is not None else (None, None)
+    route = (
+        self._route_algorithm(
+            algorithm, source, destination, packet, traffic_class, self.edges,
+            sync_recovered=True,
+        )
+        if algorithm is not None and source is not None else None
+    )
     self._draw_visual_state(route)
     self._refresh_runner_metrics(route)
     self._refresh_comparison()
@@ -1548,8 +1696,15 @@ class InteractiveNetworkGraph:
         state_text = "restored"
     self._invalidate_heartbeat_status("Node state changed")
     source = self._resolve_node_id(self.source_var.get())
-    algorithm, source, _ = self._ensure_visual_algorithm()
-    route = algorithm.route(source) if algorithm is not None and source is not None else None
+    algorithm, source, destination = self._ensure_visual_algorithm()
+    packet, traffic_class = self._selected_packet(source) if source is not None else (None, None)
+    route = (
+        self._route_algorithm(
+            algorithm, source, destination, packet, traffic_class, self.edges,
+            sync_recovered=True,
+        )
+        if algorithm is not None and source is not None else None
+    )
     self._draw_visual_state(route)
     self._refresh_runner_metrics(route)
     self.heartbeat_status_var.set(f"Node {node_id} {state_text}.")
@@ -1596,7 +1751,11 @@ class InteractiveNetworkGraph:
         )
         for edge in self.edges
     )
-    return algorithm_name, destination, node_signature, edge_signature
+    radio_range = (
+        self._heartbeat_radio_range()
+        if algorithm_name == "Algo 5 - DAPR" else None
+    )
+    return algorithm_name, destination, node_signature, edge_signature, radio_range
 
   @staticmethod
   def _algorithm_specs():
@@ -1605,12 +1764,117 @@ class InteractiveNetworkGraph:
         ("Algo 2 - HLR", "HLR", Algorithm2, "#A78BFA"),
         ("Algo 3 - PAGD", "PAGD", Algorithm3, "#34D399"),
         ("Algo 4 - ACMRH", "ACMRH", Algorithm4, "#F59E0B"),
+        ("Algo 5 - DAPR", "DAPR", DAPRAlgorithm, "#F43F5E"),
     )
+
+  @staticmethod
+  def _dapr_priority_value(value):
+    if isinstance(value, str):
+      named_priorities = {
+          "critical": 1.0, "emergency": 1.0, "high": 0.75,
+          "standard": 0.5, "normal": 0.5, "low": 0.25, "bulk": 0.1,
+      }
+      named = named_priorities.get(value.strip().lower())
+      if named is not None:
+        return named
+    try:
+      result = float(value)
+      return max(0.0, result) if math.isfinite(result) else 0.0
+    except (TypeError, ValueError):
+      return 0.0
+
+  def _prepare_dapr_topology(self, nodes, edges):
+    dapr_nodes = {
+        str(node_id): dict(attributes)
+        for node_id, attributes in nodes.items()
+    }
+    dapr_edges = []
+    max_priority = 0.0
+    for edge in edges:
+      params = self._clean_edge_params(edge.get("params", {}))
+      priority = self._dapr_priority_value(params.get("priority", 0.0))
+      params["priority"] = priority
+      max_priority = max(max_priority, priority)
+      dapr_edges.append({
+          "u": str(edge.get("u")),
+          "v": str(edge.get("v")),
+          "params": params,
+      })
+    return dapr_nodes, dapr_edges, max_priority
+
+  def _dapr_packet(self, packet, traffic_class, edges):
+    max_priority = max(
+        (
+            self._dapr_priority_value(
+                self._clean_edge_params(edge.get("params", {})).get("priority", 0.0)
+            )
+            for edge in edges
+        ),
+        default=0.0,
+    )
+    thresholds = {"Critical": 0.8, "Standard": 0.2, "Bulk": 0.0}
+    packet_data = dict(packet or {})
+    packet_data["required_priority"] = (
+        max_priority * thresholds.get(str(traffic_class), 0.0)
+    )
+    return packet_data
+
+  def _route_algorithm(
+      self, algorithm, source, destination, packet, traffic_class, edges,
+      sync_recovered=False,
+  ):
+    if isinstance(algorithm, DAPRAlgorithm):
+      algorithm.adapt_coefficients()
+      route_packet = self._dapr_packet(packet, traffic_class, edges)
+      route = algorithm.route(source, destination=destination, packet=route_packet)
+      if sync_recovered:
+        self._sync_dapr_recovered_edges(algorithm, destination)
+      node_ids = {str(node_id): node_id for node_id in self.nodes}
+      return [node_ids.get(str(node_id), node_id) for node_id in route] if route else None
+    return algorithm.route(source, packet=packet)
+
+  def _sync_dapr_recovered_edges(self, algorithm, destination):
+    node_ids = {str(node_id): node_id for node_id in self.nodes}
+    existing_links = {
+        frozenset((str(edge.get("u")), str(edge.get("v"))))
+        for edge in self.edges
+    }
+    added_link = False
+    for edge in getattr(algorithm, "active_edges", ()):
+      if not edge.get("synthetic"):
+        continue
+      link = frozenset((str(edge.get("u")), str(edge.get("v"))))
+      if link in existing_links:
+        continue
+      left = node_ids.get(str(edge.get("u")))
+      right = node_ids.get(str(edge.get("v")))
+      if left is None or right is None or left == right:
+        continue
+      distance = max(0.01, self._comparison_number(edge.get("distance"), 1.0))
+      params = {
+          "weight": distance,
+          "distance": distance,
+          "latency": max(0.01, self._comparison_number(edge.get("latency"), 10.0)),
+          "priority": self._dapr_priority_value(edge.get("priority", 0.0)),
+          "utilization": max(0.0, min(1.5, self._comparison_number(edge.get("utilization"), 0.2))),
+          "active": True,
+          "synthetic": True,
+      }
+      self.create_edge(left, right, params)
+      existing_links.add(link)
+      added_link = True
+    if added_link:
+      self._visual_signature = self._topology_signature(
+          self.algorithm_var.get(), destination
+      )
+      self._invalidate_heartbeat_status("DAPR recovered a topology link")
+      self._refresh_heartbeat_table()
 
   def _build_visual_topology(self, destination):
     topology_nodes = {}
     for node_id in self.nodes:
       attributes = self._node_attributes(node_id)
+      visual_data = self.nodes[node_id]
       battery = attributes.get("battery", attributes.get("energy", 1.0))
       topology_nodes[node_id] = dict(attributes)
       topology_nodes[node_id].update({
@@ -1630,6 +1894,9 @@ class InteractiveNetworkGraph:
           "load": attributes.get("load", 0.0),
           "priority": attributes.get("priority", "Standard"),
           "traffic_class": attributes.get("traffic_class", "Standard"),
+          "physical_pos": (
+              visual_data.get("x", 0.0), visual_data.get("y", 0.0)
+          ),
       })
     topology_edges = [
         {
@@ -1657,10 +1924,21 @@ class InteractiveNetworkGraph:
           spec[0]: spec[2] for spec in self._algorithm_specs()
       }.get(algorithm_name, Algorithm1)
       topology_nodes, topology_edges = self._build_visual_topology(destination)
+      algorithm_options = {}
+      if algorithm_class is DAPRAlgorithm:
+        topology_nodes, topology_edges, max_priority = self._prepare_dapr_topology(
+            topology_nodes, topology_edges
+        )
+        algorithm_options = {
+            "default_priority": max_priority,
+            "max_radio_range": self._heartbeat_radio_range(),
+            "auto_recover": True,
+        }
       self._visual_algorithm = algorithm_class(
           nodes=topology_nodes,
           edges=topology_edges,
           gateways=[destination],
+          **algorithm_options,
       )
       self._failed_nodes.intersection_update(self.nodes)
       self._failed_links = {
@@ -1896,23 +2174,68 @@ class InteractiveNetworkGraph:
   def _new_comparison_algorithm(
       self, algorithm_class, nodes, edges, destination, failed_nodes, failed_links
   ):
+    algorithm_nodes = {node_id: dict(data) for node_id, data in nodes.items()}
+    algorithm_edges = [
+        {
+            "u": edge.get("u"),
+            "v": edge.get("v"),
+            "params": dict(edge.get("params", {})),
+        }
+        for edge in edges
+    ]
+    algorithm_options = {}
+    if algorithm_class is DAPRAlgorithm:
+      algorithm_nodes, algorithm_edges, max_priority = self._prepare_dapr_topology(
+          algorithm_nodes, algorithm_edges
+      )
+      algorithm_options = {
+          "default_priority": max_priority,
+          "max_radio_range": self._heartbeat_radio_range(),
+          "auto_recover": True,
+      }
     algorithm = algorithm_class(
-        nodes={node_id: dict(data) for node_id, data in nodes.items()},
-        edges=[
-            {
-                "u": edge.get("u"),
-                "v": edge.get("v"),
-                "params": dict(edge.get("params", {})),
-            }
-            for edge in edges
-        ],
+        nodes=algorithm_nodes,
+        edges=algorithm_edges,
         gateways=[destination],
+        **algorithm_options,
     )
     for node_id in failed_nodes:
       algorithm.handle_failure(node=node_id)
     for link in failed_links:
       algorithm.handle_failure(link=tuple(link))
     return algorithm
+
+  def _comparison_edges_with_recoveries(self, algorithm, edges):
+    combined_edges = list(edges)
+    if not isinstance(algorithm, DAPRAlgorithm):
+      return combined_edges
+    node_ids = {str(node_id): node_id for node_id in self.nodes}
+    existing_links = {
+        frozenset((str(edge.get("u")), str(edge.get("v"))))
+        for edge in combined_edges
+    }
+    for edge in algorithm.active_edges:
+      if not edge.get("synthetic"):
+        continue
+      link = frozenset((str(edge.get("u")), str(edge.get("v"))))
+      if link in existing_links:
+        continue
+      left = node_ids.get(str(edge.get("u")))
+      right = node_ids.get(str(edge.get("v")))
+      if left is None or right is None:
+        continue
+      distance = max(0.01, self._comparison_number(edge.get("distance"), 1.0))
+      combined_edges.append({
+          "u": left,
+          "v": right,
+          "params": {
+              "weight": distance,
+              "distance": distance,
+              "latency": max(0.01, self._comparison_number(edge.get("latency"), 10.0)),
+          },
+      })
+      existing_links.add(link)
+    return combined_edges
 
   def _comparison_route(
       self, algorithm_class, nodes, edges, source, destination, packet,
@@ -1927,7 +2250,13 @@ class InteractiveNetworkGraph:
       admitted = enqueue(packet, node=source)
       if admitted:
         algorithm.dequeue_packet(source)
-    path = algorithm.route(source, packet=packet) if admitted else None
+    path = (
+        self._route_algorithm(
+            algorithm, source, destination, packet,
+            packet.get("traffic_class", "Standard"), edges,
+        )
+        if admitted else None
+    )
     if not path or path[-1] != destination:
       path = None
     return algorithm, path
@@ -1990,7 +2319,9 @@ class InteractiveNetworkGraph:
             packet, failed_nodes, failed_links,
         )
         delivered = path is not None
-        path_metrics = self._comparison_path_metrics(path, topology_edges)
+        path_metrics = self._comparison_path_metrics(
+            path, self._comparison_edges_with_recoveries(algorithm, topology_edges)
+        )
         hops = max(0, len(path) - 1) if path else 0
         algorithm.record_packet_result(
             delivered,
@@ -2026,7 +2357,9 @@ class InteractiveNetworkGraph:
             "critical_path": critical_path,
             "reroutes": reroutes,
             "battery": 0.01 * hops if path else None,
-            "drops_bulk": algorithm_metrics.get("dropped_bulk", 0),
+            "drops_bulk": algorithm_metrics.get(
+                "dropped_bulk", int(traffic_class == "Bulk" and not delivered)
+            ),
         }
       except (KeyError, TypeError, ValueError, IndexError, RuntimeError, ZeroDivisionError, OverflowError) as error:
         comparison_errors.append(f"{short_name}: {error}")
@@ -2099,9 +2432,10 @@ class InteractiveNetworkGraph:
     ]
     if traffic_class == "Bulk":
       lines.append(
-          "Bulk drops (PAGD / ACMRH): "
+          "Bulk drops (PAGD / ACMRH / DAPR): "
           f"{self._comparison_results.get('PAGD', {}).get('drops_bulk', 0)} / "
-          f"{self._comparison_results.get('ACMRH', {}).get('drops_bulk', 0)}"
+          f"{self._comparison_results.get('ACMRH', {}).get('drops_bulk', 0)} / "
+          f"{self._comparison_results.get('DAPR', {}).get('drops_bulk', 0)}"
       )
     return "\n".join(lines)
 
@@ -2174,7 +2508,13 @@ class InteractiveNetworkGraph:
         if admitted:
           algorithm.dequeue_packet(source)
 
-      route = algorithm.route(source, packet=packet) if admitted else None
+      route = (
+          self._route_algorithm(
+              algorithm, source, destination, packet, traffic_class, self.edges,
+              sync_recovered=True,
+          )
+          if admitted else None
+      )
       delivered = bool(route and route[-1] == destination)
       algorithm.record_packet_result(
           delivered,
@@ -2197,14 +2537,18 @@ class InteractiveNetworkGraph:
     if node_id in self._failed_nodes:
       self.status_var.set(f"{node_id} is already failed.")
       return
-    algorithm, source, _ = self._ensure_visual_algorithm()
+    algorithm, source, destination = self._ensure_visual_algorithm()
     if algorithm is None:
       self.status_var.set("Add nodes and select a valid route first.")
       return
     self._failed_nodes.add(node_id)
     algorithm.handle_failure(node=node_id)
     try:
-      route = algorithm.route(source)
+      packet, traffic_class = self._selected_packet(source)
+      route = self._route_algorithm(
+          algorithm, source, destination, packet, traffic_class, self.edges,
+          sync_recovered=True,
+      )
       self._draw_visual_state(route)
       self._refresh_runner_metrics(route)
       self.status_var.set(
